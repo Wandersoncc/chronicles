@@ -1,36 +1,113 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# The Chronicles of a Developer
 
-## Getting Started
+An immersive medieval-fantasy portfolio for **Wanderson**, Computer Science
+student and developer. Instead of a conventional navbar-and-cards layout, the
+site is a small world: a cinematic awakening, an explorable map, and five
+regions that each hold a real part of the portfolio (about, skills, projects,
+education, contact).
 
-First, run the development server:
+Built with **Next.js (App Router) + TypeScript + Tailwind CSS v4**, with
+**Framer Motion** for motion, **React Three Fiber / Drei / Three.js** available
+for WebGL where it adds value, **Lucide** for functional icons, and an original
+**Web Audio API** ambient-music engine.
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev     # http://localhost:3000
+npm run build   # production build
+npm run start   # serve the production build
+npm run lint    # eslint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## The experience
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **The Awakening** — an optional, skippable cinematic intro (parallax
+  landscape, mist, particles, title reveal). Respects `prefers-reduced-motion`
+  and remembers whether you've seen it.
+- **The Realm** — an interactive, pannable, zoomable hand-drawn map. Markers
+  reveal a name + tagline on hover/focus and route into a region. A discreet,
+  always-available menu (top-left compass) provides conventional navigation so
+  nothing is gated behind exploration.
+- **Five regions** — The Origins (about), The Forge (skills), The Archives
+  (projects, as books you pull off a shelf and open), The Academy (education, a
+  manuscript timeline + interactive constellation), and The Messenger's Hall
+  (links + a parchment letter contact form).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Architecture
 
-## Learn More
+```
+src/
+  app/                     # routes (App Router)
+    page.tsx               # home → intro + map
+    realm/[slug]/page.tsx  # region pages (SSG via generateStaticParams)
+    api/contact/route.ts   # contact endpoint (validates server-side)
+    sitemap.ts, robots.ts  # SEO
+  content/                 # ALL editable data (separated from UI)
+    profile · skills · projects · education · social · regions · audio · discoveries · site
+  components/
+    scenes/                # Intro, Landscape, RealmMap, MapArt, RegionShell
+    regions/               # one component per region
+    archives/              # bookshelf + book-detail modal
+    academy/               # interactive constellation
+    contact/               # letter form + wax-seal
+    atmosphere/            # Particles (canvas), Mist (CSS)
+    ui/                    # GlyphButton, Ornament, AudioControls, QuickNav, Reveal, …
+  lib/
+    audio/                 # Web Audio engine + provider
+    hooks/                 # reduced-motion, media-query
+    ExperienceProvider     # intro state + discoveries (persisted)
+```
 
-To learn more about Next.js, take a look at the following resources:
+### Editing content — no component changes needed
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Everything the owner needs to change lives in `src/content/`:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| File | What it holds |
+| --- | --- |
+| `profile.ts` | Name, role, tagline, bio paragraphs, interests |
+| `skills.ts` | Skill groups and skills (add a `note` for context) |
+| `projects.ts` | Projects shown as books in The Archives |
+| `education.ts` | The Academy timeline |
+| `social.ts` | Contact links + the contact endpoint |
+| `regions.ts` | Region names, taglines, map marker positions, mood colours |
+| `audio.ts` | Per-region ambient-music parameters |
+| `discoveries.ts` | Optional hidden secrets |
+| `site.ts` | Title, description, keywords, canonical URL |
 
-## Deploy on Vercel
+## Deliberate, honest decisions
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+These follow the brief's requirement that nothing fake be presented as real.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Music is synthesised, not sampled.** To guarantee original, licence-free
+  audio, each region's ambient theme is generated in the browser with the Web
+  Audio API (`src/lib/audio/engine.ts`) from parameters in `content/audio.ts` —
+  no third-party tracks, no binary assets. Music **never autoplays**; it starts
+  only after the visitor enables it, and the preference persists.
+- **No invented data.** Skills are shown as known tools, not scored levels.
+  Projects carry `repoUrl`/`demoUrl` that are `null` until you supply real
+  links — the UI shows an honest "no link yet" instead of a broken button.
+  Placeholder entries are visibly marked as drafts.
+- **Contact form tells the truth.** The wax-seal "sent" confirmation appears
+  only after the API genuinely accepts the message. There's no mail provider
+  wired yet, so the endpoint validates and logs the submission; drop a provider
+  (Resend/SMTP/…) into the marked block in `api/contact/route.ts` to deliver it.
+
+## Accessibility & performance
+
+- Keyboard navigable throughout; visible focus states; semantic HTML; skip link.
+- Full `prefers-reduced-motion` support (animations and particles disable).
+- **No hard WebGL dependency** — the landscape, map and effects use SVG/CSS/2D
+  canvas; Three.js is available for opt-in enhancement only.
+- Region pages are statically generated and server-render their real content,
+  so the portfolio is crawlable and readable without JavaScript.
+- Particle fields are canvas-based, count-capped, pause when the tab is hidden,
+  and scale down on smaller viewports.
+
+## To do for the owner
+
+1. Replace placeholder details in `projects.ts` and `education.ts`.
+2. Add real `href`s in `social.ts` (GitHub, LinkedIn, email, résumé).
+3. Set `site.url` in `site.ts` to your deployed origin.
+4. (Optional) Wire an email provider in `api/contact/route.ts`.

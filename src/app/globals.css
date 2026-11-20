@@ -1,26 +1,244 @@
 @import "tailwindcss";
 
+/* ============================================================
+   THE CHRONICLES OF A DEVELOPER — Design System
+   Medieval fantasy identity: forest, parchment, aged gold.
+   ============================================================ */
+
+@theme {
+  /* Core palette */
+  --color-forest-deep: #142820;
+  --color-moss: #344b35;
+  --color-gold-aged: #c3a46a;
+  --color-parchment: #e8d9b5;
+  --color-wood: #493628;
+  --color-soft-black: #101512;
+  --color-ivory: #f4ebd7;
+
+  /* Semantic tokens */
+  --color-background: var(--color-soft-black);
+  --color-surface: var(--color-forest-deep);
+  --color-surface-raised: #1b3327;
+  --color-ink: var(--color-ivory);
+  --color-ink-muted: #bccaa3;
+  --color-accent: var(--color-gold-aged);
+  --color-accent-soft: #d8c088;
+  --color-border: #3a5242;
+
+  /* Typography */
+  --font-display: var(--font-cinzel), "Trajan Pro", "Times New Roman", serif;
+  --font-serif: var(--font-eb-garamond), Georgia, "Times New Roman", serif;
+  --font-rune: var(--font-uncial), "Papyrus", fantasy;
+
+  /* Motion */
+  --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --color-ink-muted: #bccaa3;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+* {
+  box-sizing: border-box;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-soft-black);
+  color: var(--color-ivory);
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.7;
+  letter-spacing: 0.01em;
+  overflow-x: hidden;
+  min-height: 100dvh;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+  color: var(--color-parchment);
+}
+
+/* ---- Textures ---------------------------------------------- */
+.texture-parchment {
+  background-color: var(--color-parchment);
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(73, 54, 40, 0.06) 0%, transparent 45%),
+    radial-gradient(circle at 80% 70%, rgba(73, 54, 40, 0.08) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(195, 164, 106, 0.05) 0%, transparent 60%);
+  color: var(--color-wood);
+}
+
+.texture-wood {
+  background-color: var(--color-wood);
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.08) 0px,
+      rgba(0, 0, 0, 0.08) 1px,
+      transparent 1px,
+      transparent 7px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.03) 0px,
+      rgba(255, 255, 255, 0.03) 2px,
+      transparent 2px,
+      transparent 40px
+    );
+}
+
+.texture-stone {
+  background-color: #2a332c;
+  background-image:
+    radial-gradient(circle at 15% 25%, rgba(0, 0, 0, 0.25) 0%, transparent 30%),
+    radial-gradient(circle at 75% 60%, rgba(0, 0, 0, 0.2) 0%, transparent 35%),
+    radial-gradient(circle at 45% 85%, rgba(255, 255, 255, 0.03) 0%, transparent 25%);
+}
+
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+/* ---- Ornamental gold shimmer ------------------------------- */
+.gold-text {
+  background: linear-gradient(
+    110deg,
+    var(--color-gold-aged) 0%,
+    #e9d6a0 35%,
+    var(--color-gold-aged) 55%,
+    #9c8149 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---- Focus & accessibility --------------------------------- */
+:focus-visible {
+  outline: 2px solid var(--color-gold-aged);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 50%;
+  top: -100px;
+  transform: translateX(-50%);
+  background: var(--color-forest-deep);
+  color: var(--color-parchment);
+  border: 1px solid var(--color-gold-aged);
+  padding: 0.6rem 1.2rem;
+  border-radius: 4px;
+  z-index: 200;
+  transition: top 0.2s var(--ease-cinematic);
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* ---- Scrollbar --------------------------------------------- */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-soft-black);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-moss);
+  border-radius: 10px;
+  border: 2px solid var(--color-soft-black);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-gold-aged);
+}
+
+/* ---- Keyframes --------------------------------------------- */
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+@keyframes drift {
+  0% { transform: translateX(0); opacity: 0; }
+  15% { opacity: 0.6; }
+  85% { opacity: 0.6; }
+  100% { transform: translateX(60px); opacity: 0; }
+}
+@keyframes ember {
+  0% { transform: translateY(0) scale(1); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateY(-120px) scale(0.3); opacity: 0; }
+}
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  45% { opacity: 0.85; }
+  55% { opacity: 0.95; }
+}
+@keyframes shimmer-sweep {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+.animate-float-slow { animation: float-slow 6s ease-in-out infinite; }
+.animate-flicker { animation: flicker 4s ease-in-out infinite; }
+
+/* ---- Ornamental divider ------------------------------------ */
+.divider-ornament {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--color-gold-aged);
+}
+.divider-ornament::before,
+.divider-ornament::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-gold-aged),
+    transparent
+  );
+}
+
+/* ---- Reduced motion ---------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }
