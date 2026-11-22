@@ -1,29 +1,40 @@
 import type { Metadata, Viewport } from "next";
-import { Cinzel, EB_Garamond, Uncial_Antiqua } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { site } from "@/content/site";
 import { Providers } from "@/components/Providers";
 
-const cinzel = Cinzel({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+/**
+ * Fonts are self-hosted (woff2 in ./fonts) rather than fetched from Google at
+ * build time. This removes any build-time network dependency, improves
+ * production performance, and keeps the build reproducible offline.
+ */
+const cinzel = localFont({
   variable: "--font-cinzel",
   display: "swap",
+  src: [
+    { path: "./fonts/Cinzel-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/Cinzel-500.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/Cinzel-600.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/Cinzel-700.woff2", weight: "700", style: "normal" },
+  ],
 });
 
-const garamond = EB_Garamond({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
+const garamond = localFont({
   variable: "--font-eb-garamond",
   display: "swap",
+  src: [
+    { path: "./fonts/EBGaramond-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/EBGaramond-400italic.woff2", weight: "400", style: "italic" },
+    { path: "./fonts/EBGaramond-500.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/EBGaramond-600.woff2", weight: "600", style: "normal" },
+  ],
 });
 
-const uncial = Uncial_Antiqua({
-  subsets: ["latin"],
-  weight: "400",
+const uncial = localFont({
   variable: "--font-uncial",
   display: "swap",
+  src: [{ path: "./fonts/UncialAntiqua-400.woff2", weight: "400", style: "normal" }],
 });
 
 export const metadata: Metadata = {

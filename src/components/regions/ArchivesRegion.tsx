@@ -1,22 +1,19 @@
 "use client";
 
-import { useState } from "react";
-import type { Region, Project } from "@/content/types";
+import type { Region } from "@/content/types";
 import { projects } from "@/content/projects";
 import { RegionShell } from "@/components/scenes/RegionShell";
 import { Reveal } from "@/components/ui/Reveal";
 import { Particles } from "@/components/atmosphere/Particles";
-import { BookSpine } from "@/components/archives/BookSpine";
-import { BookDetail } from "@/components/archives/BookDetail";
+import { MedievalBookshelf } from "@/components/archives/MedievalBookshelf";
 import { DiscoveryRune } from "@/components/ui/DiscoveryRune";
 
 /**
- * The Archives — a hall of knowledge. Each project is a book on the shelf;
- * selecting one pulls it out and opens it to reveal the project's details.
+ * The Archives — a small interactive medieval library. Each project is a bound
+ * volume standing on an ornate shelf; drawing one out opens it as an
+ * illuminated manuscript revealing the real project details.
  */
 export function ArchivesRegion({ region }: { region: Region }) {
-  const [active, setActive] = useState<Project | null>(null);
-
   return (
     <RegionShell
       region={region}
@@ -30,36 +27,13 @@ export function ArchivesRegion({ region }: { region: Region }) {
     >
       <Reveal>
         <p className="mb-8 text-center text-[var(--color-ivory)]/75">
-          Draw a volume from the shelf to read its tale.
+          Draw a volume from the shelf to read its tale. Hover to loosen it,
+          click to open, then turn the pages.
         </p>
       </Reveal>
 
-      {/* Bookshelf */}
       <Reveal delay={0.05}>
-        <div className="rounded-md texture-wood p-5 shadow-2xl sm:p-8">
-          <div className="rounded-sm border border-black/30 bg-[var(--color-soft-black)]/30 p-4">
-            <ul className="flex flex-wrap items-end justify-center gap-3 sm:gap-4">
-              {projects.map((project) => (
-                <li key={project.id}>
-                  <BookSpine
-                    project={project}
-                    onOpen={() => setActive(project)}
-                  />
-                </li>
-              ))}
-            </ul>
-            {/* Shelf plank */}
-            <div
-              className="mt-2 h-3 rounded-sm"
-              style={{
-                background:
-                  "linear-gradient(180deg, #5a442f, #3a2c1d)",
-                boxShadow: "0 6px 10px rgba(0,0,0,0.5)",
-              }}
-              aria-hidden
-            />
-          </div>
-        </div>
+        <MedievalBookshelf projects={projects} />
       </Reveal>
 
       <p className="mt-8 text-center text-sm text-[var(--color-ivory)]/55">
@@ -74,8 +48,6 @@ export function ArchivesRegion({ region }: { region: Region }) {
           label="One shelf sits slightly ajar. Look closer."
         />
       </div>
-
-      <BookDetail project={active} onClose={() => setActive(null)} />
     </RegionShell>
   );
 }

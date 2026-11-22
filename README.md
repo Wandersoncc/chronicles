@@ -105,6 +105,36 @@ These follow the brief's requirement that nothing fake be presented as real.
 - Particle fields are canvas-based, count-capped, pause when the tab is hidden,
   and scale down on smaller viewports.
 
+## The Realm map & the interactive library
+
+- **Map** — the home navigation uses the owner's artwork (`public/mapa.png`).
+  The five painted markers are mapped to regions by exact percentage
+  coordinates in `content/regions.ts`; the map pans, zooms and routes into a
+  region on click, with hover highlights and keyboard access.
+- **The Archives (books)** — an interactive medieval library. The ornate shelf
+  (`public/estante.png`) is the scene; each project is an independent 3D book
+  (CSS 3D + Framer Motion) standing on the plank. Hovering loosens a book;
+  clicking runs a continuous sequence — pull out of the exact shelf gap (FLIP
+  from the book's real screen rect), travel to centre, rotate, and open the
+  cover around the spine into a two-page manuscript. Pages turn around the
+  binding; closing reverses the whole sequence back into the same gap. State
+  machine phases: `rest → hover → pulling → centering → opening → reading →
+  closing → returning`. Fully keyboard operable (arrows turn pages, Esc
+  closes) and reduced-motion aware.
+
+## Audio
+
+Two independent channels, both controllable from the bottom-right panel:
+- **Ambient music** — original, synthesised per-region themes (Web Audio API).
+- **Sound effects** — real MP3 samples in `public/` (`book-pull`, `book-open`,
+  `page-turn`, `book-close`, `book-place`), fired precisely at each book-phase
+  boundary, pooled and throttled to avoid overlapping on rapid input. Music and
+  SFX have separate on/off; preferences persist. Nothing plays before the user
+  enables audio.
+
+Fonts are **self-hosted** (`src/app/fonts/*.woff2`, via `next/font/local`), so
+builds have no dependency on the Google Fonts network.
+
 ## To do for the owner
 
 1. Replace placeholder details in `projects.ts` and `education.ts`.

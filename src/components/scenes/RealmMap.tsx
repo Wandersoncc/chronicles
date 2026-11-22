@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { ZoomIn, ZoomOut, Maximize } from "lucide-react";
 import { regions } from "@/content/regions";
 import type { Region } from "@/content/types";
-import { MapArt } from "./MapArt";
 import { useAudio } from "@/lib/audio/AudioProvider";
 import { usePrefersReducedMotion } from "@/lib/hooks/useReducedMotion";
 import { useExperience } from "@/lib/ExperienceProvider";
@@ -154,8 +154,16 @@ export function RealmMap({
           }
           style={{ willChange: "transform" }}
         >
-          <div className="relative aspect-[10/7] w-[min(96vw,1100px)]">
-            <MapArt className="h-full w-full drop-shadow-[0_20px_40px_rgba(0,0,0,0.5)]" />
+          <div className="relative aspect-[3/2] w-[min(96vw,1200px)]">
+            <Image
+              src="/mapa.png"
+              alt="A hand-drawn medieval map of The Realm — forests, mountains, a river and roads linking five marked locations."
+              fill
+              priority
+              sizes="(max-width: 768px) 96vw, 1200px"
+              className="pointer-events-none select-none rounded-sm object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.6)]"
+              draggable={false}
+            />
 
             {/* Region markers */}
             {regions.map((r) => {
@@ -177,32 +185,46 @@ export function RealmMap({
                   style={{ left: `${r.marker.x}%`, top: `${r.marker.y}%` }}
                   aria-label={`${r.title} — ${r.plainName}. ${r.tagline}`}
                 >
-                  {/* pulse ring */}
+                  {/* region highlight halo — brightens the landmark on hover/focus */}
                   <span
-                    className="absolute left-1/2 top-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full"
+                    className="pointer-events-none absolute left-1/2 top-1/2 h-28 w-28 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+                    style={{
+                      background: `radial-gradient(circle, ${r.mood}55 0%, ${r.mood}22 40%, transparent 70%)`,
+                      opacity: isActive ? 1 : undefined,
+                    }}
+                    aria-hidden
+                  />
+                  {/* soft contact ring */}
+                  <span
+                    className="absolute left-1/2 top-1/2 h-9 w-9 -translate-x-1/2 -translate-y-1/2 rounded-full transition-all"
                     style={{
                       boxShadow: isActive
-                        ? `0 0 0 3px ${r.mood}, 0 0 20px ${r.mood}`
-                        : `0 0 0 1px ${r.mood}`,
+                        ? `0 0 0 2px ${r.mood}, 0 0 22px ${r.mood}`
+                        : `0 0 0 1px ${r.mood}99`,
                     }}
                     aria-hidden
                   />
                   {!reduced ? (
                     <span
-                      className="absolute left-1/2 top-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full opacity-40"
+                      className="absolute left-1/2 top-1/2 h-9 w-9 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full opacity-25"
                       style={{ backgroundColor: r.mood }}
                       aria-hidden
                     />
                   ) : null}
-                  {/* marker dot */}
+                  {/* heraldic map pin (flag + staff) */}
                   <span
-                    className="relative block h-4 w-4 rounded-full border-2 border-[var(--color-soft-black)] transition-transform group-hover:scale-125 group-focus-visible:scale-125"
-                    style={{ backgroundColor: r.mood }}
+                    className="relative block transition-transform group-hover:-translate-y-1 group-hover:scale-110 group-focus-visible:-translate-y-1 group-focus-visible:scale-110"
                     aria-hidden
-                  />
+                  >
+                    <svg width="22" height="30" viewBox="0 0 22 30" className="drop-shadow-[0_2px_3px_rgba(0,0,0,0.5)]">
+                      <line x1="4" y1="2" x2="4" y2="30" stroke="#2c1d10" strokeWidth="2" strokeLinecap="round" />
+                      <path d="M4 3 L19 7 L4 12 Z" fill={r.mood} stroke="#2c1d10" strokeWidth="1" strokeLinejoin="round" />
+                      <circle cx="4" cy="2" r="2.4" fill={r.mood} stroke="#2c1d10" strokeWidth="1" />
+                    </svg>
+                  </span>
                   {/* "You are here" pin */}
                   {isActive ? (
-                    <span className="absolute left-1/2 top-6 -translate-x-1/2 whitespace-nowrap rounded bg-[var(--color-soft-black)]/90 px-2 py-0.5 text-[10px] uppercase tracking-widest text-[var(--color-gold-aged)]">
+                    <span className="absolute left-1/2 top-8 -translate-x-1/2 whitespace-nowrap rounded bg-[var(--color-soft-black)]/90 px-2 py-0.5 text-[10px] uppercase tracking-widest text-[var(--color-gold-aged)]">
                       You are here
                     </span>
                   ) : null}

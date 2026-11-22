@@ -68,6 +68,10 @@ export interface Project {
   loreLabel: string;
   summary: string;
   description: string[];
+  /** High-level goals of the project (optional manuscript page). */
+  objectives?: string[];
+  /** Notable features/functionalities (optional manuscript page). */
+  features?: string[];
   tech: string[];
   challenges?: string[];
   /** null when there is no public link yet — never fabricate URLs. */
@@ -75,6 +79,12 @@ export interface Project {
   demoUrl: string | null;
   /** Spine colour for the bookshelf. */
   spine: string;
+  /** Optional cover art path (in /public). Falls back to a painted scene. */
+  cover?: string;
+  /** Leather tone of the binding, for visual variety. */
+  leather?: "oxblood" | "forest" | "midnight" | "tan" | "umber";
+  /** Scene painted on the cover when no image is supplied. */
+  coverScene?: "ruins" | "oak" | "ship" | "mountain" | "castle" | "bridge" | "moon" | "windmill";
   /** true when details are placeholders awaiting real data. */
   placeholder?: boolean;
 }

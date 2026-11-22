@@ -1,16 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { Volume2, VolumeX, Music } from "lucide-react";
+import { Volume2, VolumeX, Music, Bell, BellOff } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useAudio } from "@/lib/audio/AudioProvider";
 
 /**
- * Persistent, accessible audio controls: a toggle plus an expandable
- * volume slider. Music never plays until the user enables it here.
+ * Persistent, accessible audio controls: a music toggle, an expandable volume
+ * slider, and a separate on/off for sound effects. Music never plays until the
+ * user enables it here; sound effects (file samples) are controlled
+ * independently of the ambient music.
  */
 export function AudioControls() {
-  const { enabled, volume, toggle, setVolume, ready } = useAudio();
+  const { enabled, volume, toggle, setVolume, ready, sfxEnabled, toggleSfx } =
+    useAudio();
   const [open, setOpen] = useState(false);
 
   if (!ready) return null;
@@ -37,6 +40,21 @@ export function AudioControls() {
               className="h-1 w-28 cursor-pointer accent-[var(--color-gold-aged)]"
             />
             <Volume2 className="h-4 w-4 text-[var(--color-gold-aged)]" aria-hidden />
+            <span className="mx-1 h-5 w-px bg-[var(--color-border)]" aria-hidden />
+            <button
+              type="button"
+              onClick={toggleSfx}
+              aria-pressed={sfxEnabled}
+              aria-label={sfxEnabled ? "Sound effects on" : "Sound effects off"}
+              title={sfxEnabled ? "Sound effects on" : "Sound effects off"}
+              className="text-[var(--color-gold-aged)] transition-opacity hover:opacity-80"
+            >
+              {sfxEnabled ? (
+                <Bell className="h-4 w-4" aria-hidden />
+              ) : (
+                <BellOff className="h-4 w-4 opacity-50" aria-hidden />
+              )}
+            </button>
           </motion.div>
         ) : null}
       </AnimatePresence>
