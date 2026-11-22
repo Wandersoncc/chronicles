@@ -125,12 +125,22 @@ These follow the brief's requirement that nothing fake be presented as real.
 ## Audio
 
 Two independent channels, both controllable from the bottom-right panel:
-- **Ambient music** — original, synthesised per-region themes (Web Audio API).
-- **Sound effects** — real MP3 samples in `public/` (`book-pull`, `book-open`,
-  `page-turn`, `book-close`, `book-place`), fired precisely at each book-phase
-  boundary, pooled and throttled to avoid overlapping on rapid input. Music and
-  SFX have separate on/off; preferences persist. Nothing plays before the user
-  enables audio.
+- **Background music** — real looping fantasy tracks in `public/`, with a
+  smooth crossfade when moving between regions (two-deck player in
+  `lib/audio/music.ts`). Per-region mapping lives in that file: the overworld
+  map, Origins/Archives (classical), Forge/Messenger's Hall (epic), and Academy
+  (sparkling). Replace a track by swapping its path there.
+- **Sound effects** — real clips in `public/` (`book-pull`, `book-open`,
+  `page-turn`, `book-close`, `book-place`) trimmed from the owner's recordings,
+  fired precisely at each book-phase boundary, pooled and throttled to avoid
+  overlapping on rapid input. Plus tiny synthesised UI blips for hover/select.
+
+Music and SFX have separate on/off; preferences persist. Nothing plays before
+the user enables audio (browser autoplay policy respected).
+
+Track credits (owner-provided): geoffharvey "Finding Mithral", luis_humanoide
+"Middle-Earth Fantasy", mountaindweller "Magical Sparkling Orchestral", theojt
+"Fantasy Classical Themes".
 
 Fonts are **self-hosted** (`src/app/fonts/*.woff2`, via `next/font/local`), so
 builds have no dependency on the Google Fonts network.

@@ -10,7 +10,7 @@ import {
 } from "react";
 import { getAudioEngine } from "./engine";
 import { getSamplePlayer, type SampleKey } from "./sfx";
-import { ambientThemes } from "@/content/audio";
+import { getMusicPlayer, type MusicThemeKey } from "./music";
 
 interface AudioContextValue {
   enabled: boolean;
@@ -19,9 +19,9 @@ interface AudioContextValue {
   /** Toggle music on/off. Enabling counts as the user gesture to start audio. */
   toggle: () => void;
   setVolume: (v: number) => void;
-  /** Switch the ambient theme for a region (crossfades if playing). */
+  /** Switch the background track for a region (crossfades if playing). */
   setRegionTheme: (themeKey: string) => void;
-  /** Play a subtle UI feedback sound (synthesised blip). */
+  /** Play a subtle UI feedback sound (synthesised blip, SFX channel). */
   sfx: (kind?: "hover" | "select" | "page") => void;
   /** Separate sound-effects (file samples) controls. */
   sfxEnabled: boolean;
@@ -36,12 +36,26 @@ const LS_ENABLED = "chronicles.audio.enabled";
 const LS_VOLUME = "chronicles.audio.volume";
 const LS_SFX = "chronicles.audio.sfx";
 
+const asTheme = (k: string): MusicThemeKey =>
+  (
+    [
+      "overworld",
+      "origins",
+      "forge",
+      "archives",
+      "academy",
+      "messengers-hall",
+    ] as const
+  ).includes(k as MusicThemeKey)
+    ? (k as MusicThemeKey)
+    : "overworld";
+
 export function AudioProvider({ children }: { children: React.ReactNode }) {
   const [enabled, setEnabled] = useState(false);
   const [volume, setVolumeState] = useState(0.5);
   const [ready, setReady] = useState(false);
   const [sfxEnabled, setSfxEnabled] = useState(true);
-  const themeKeyRef = useRef<string>("overworld");
+  const themeKeyRef = useRef<MusicThemeKey>("overworld");
 
   // Load persisted preferences (but never auto-start sound).
   useEffect(() => {
@@ -50,6 +64,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       if (v !== null) {
         const parsed = parseFloat(v);
         setVolumeState(parsed);
+        getMusicPlayer().setVolume(parsed);
         getAudioEngine().setVolume(parsed);
       }
       const sfxPref = localStorage.getItem(LS_SFX);
@@ -82,11 +97,10 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const enableAudio = useCallback(() => {
-    const engine = getAudioEngine();
-    const theme =
-      ambientThemes[themeKeyRef.current] ?? ambientThemes.overworld;
-    void engine.start(theme);
-    engine.setVolume(volume);
+    // Real looping music tracks (replaces the synthesised ambient bed).
+    const music = getMusicPlayer();
+    music.setVolume(volume);
+    music.play(themeKeyRef.current);
     getSamplePlayer().setVolume(Math.min(1, volume + 0.2));
     setEnabled(true);
     try {
@@ -97,9 +111,9 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
   }, [volume]);
 
   const toggle = useCallback(() => {
-    const engine = getAudioEngine();
-    if (engine.running) {
-      engine.stop();
+    const music = getMusicPlayer();
+    if (music.playing) {
+      music.stop();
       setEnabled(false);
       try {
         localStorage.setItem(LS_ENABLED, "false");
@@ -113,9 +127,9 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
 
   const setVolume = useCallback((v: number) => {
     setVolumeState(v);
+    getMusicPlayer().setVolume(v);
     getAudioEngine().setVolume(v);
-    // Keep file SFX a touch above the ambient bed so they read clearly
-    // without overpowering the music.
+    // Keep file SFX a touch above the music bed so they read clearly.
     getSamplePlayer().setVolume(Math.min(1, v + 0.2));
     try {
       localStorage.setItem(LS_VOLUME, String(v));
@@ -145,18 +159,21 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
   );
 
   const setRegionTheme = useCallback((themeKey: string) => {
-    themeKeyRef.current = themeKey;
-    const engine = getAudioEngine();
-    const theme = ambientThemes[themeKey] ?? ambientThemes.overworld;
-    if (engine.running) engine.transitionTo(theme);
+    const theme = asTheme(themeKey);
+    themeKeyRef.current = theme;
+    const music = getMusicPlayer();
+    if (music.playing) music.play(theme);
   }, []);
 
   const sfx = useCallback(
     (kind: "hover" | "select" | "page" = "hover") => {
+      // UI blips belong to the SFX channel; respect its on/off.
+      if (!sfxEnabled) return;
       const engine = getAudioEngine();
-      if (engine.running) engine.blip(kind);
+      // The blip engine lazily creates its own context on first use.
+      engine.blip(kind);
     },
-    [],
+    [sfxEnabled],
   );
 
   return (
