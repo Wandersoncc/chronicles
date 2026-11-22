@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Project } from "@/content/types";
 import { leatherOf } from "./bookArt";
-import { CoverArt } from "./CoverArt";
+import { BookCover } from "./BookCover";
 import { ManuscriptPages } from "./ManuscriptPages";
 import { buildPages } from "./pages";
 import type { BookPhase } from "./bookPhase";
@@ -151,83 +151,110 @@ export function StagedBook({
         </button>
       )}
 
-      {/* Back cover / base of the open book (right side stays put) */}
+      {/* Back cover / base slab of the open book (leather, behind the pages) */}
       <div
         className="absolute inset-y-0 right-0 rounded-r-md"
         style={{
-          width: open ? PAGE_W : PAGE_W,
+          width: PAGE_W,
           background: `linear-gradient(135deg, ${l.light}, ${l.base} 60%, ${l.dark})`,
-          boxShadow: "0 30px 50px rgba(0,0,0,0.6)",
-          transform: open ? "translateX(0)" : "translateX(0)",
+          boxShadow: "0 34px 60px rgba(0,0,0,0.6)",
+        }}
+        aria-hidden
+      />
+      {/* back cover slab (left) so both halves rest on leather */}
+      <div
+        className="absolute inset-y-0 left-0 rounded-l-md"
+        style={{
+          width: PAGE_W,
+          background: `linear-gradient(225deg, ${l.light}, ${l.base} 60%, ${l.dark})`,
         }}
         aria-hidden
       />
 
-      {/* Right-hand page block (thickness) */}
       {open && (
-        <div
-          className="absolute inset-y-1 right-1 overflow-hidden rounded-r-sm"
-          style={{ width: PAGE_W - 8 }}
-        >
-          <ManuscriptPages
-            page={pages[Math.min(spread + 1, pages.length - 1)]}
-            side="right"
-            project={project}
-          />
-          {/* binding shadow */}
+        <>
+          {/* visible page-stack thickness on the outer edges */}
           <div
-            className="pointer-events-none absolute inset-y-0 left-0 w-16"
-            style={{ background: "linear-gradient(90deg, rgba(40,26,10,0.5), transparent)" }}
+            className="pointer-events-none absolute left-[2px] top-2 bottom-2 w-2 rounded-l-[2px]"
+            style={{ background: "repeating-linear-gradient(0deg,#efe3c4 0 1px,#d8c6a0 1px 2px)" }}
             aria-hidden
           />
-        </div>
-      )}
-
-      {/* Left-hand page block, revealed under the cover */}
-      {open && (
-        <div
-          className="absolute inset-y-1 left-1 overflow-hidden rounded-l-sm"
-          style={{ width: PAGE_W - 8 }}
-        >
-          <ManuscriptPages
-            page={pages[spread]}
-            side="left"
-            project={project}
-          />
           <div
-            className="pointer-events-none absolute inset-y-0 right-0 w-16"
-            style={{ background: "linear-gradient(270deg, rgba(40,26,10,0.5), transparent)" }}
+            className="pointer-events-none absolute right-[2px] top-2 bottom-2 w-2 rounded-r-[2px]"
+            style={{ background: "repeating-linear-gradient(0deg,#efe3c4 0 1px,#d8c6a0 1px 2px)" }}
             aria-hidden
           />
-        </div>
+
+          {/* Right-hand page */}
+          <div
+            className="absolute inset-y-2 overflow-hidden rounded-r-[3px]"
+            style={{ right: 10, width: PAGE_W - 16 }}
+          >
+            <ManuscriptPages
+              page={pages[Math.min(spread + 1, pages.length - 1)]}
+              side="right"
+              project={project}
+            />
+          </div>
+
+          {/* Left-hand page */}
+          <div
+            className="absolute inset-y-2 overflow-hidden rounded-l-[3px]"
+            style={{ left: 10, width: PAGE_W - 16 }}
+          >
+            <ManuscriptPages page={pages[spread]} side="left" project={project} />
+          </div>
+
+          {/* Central binding gutter — the natural crease/shadow at the spine */}
+          <div
+            className="pointer-events-none absolute inset-y-2 left-1/2 z-10 w-16 -translate-x-1/2"
+            style={{
+              background:
+                "linear-gradient(90deg, rgba(40,26,10,0) 0%, rgba(40,26,10,0.42) 44%, rgba(30,18,6,0.6) 50%, rgba(40,26,10,0.42) 56%, rgba(40,26,10,0) 100%)",
+            }}
+            aria-hidden
+          />
+          {/* thin highlight on the crease to suggest the fold */}
+          <div
+            className="pointer-events-none absolute inset-y-2 left-1/2 z-10 w-px -translate-x-1/2"
+            style={{ background: "rgba(255,248,225,0.25)" }}
+            aria-hidden
+          />
+        </>
       )}
 
-      {/* Turning leaf */}
+      {/* Turning leaf — a real page rotating around the central binding */}
       {open && turning && !reduced && (
         <motion.div
-          className="absolute inset-y-1 z-20"
+          className="absolute inset-y-2 z-20"
           style={{
-            width: PAGE_W - 8,
-            left: turning === "next" ? PAGE_W : 4,
+            width: PAGE_W - 16,
+            left: turning === "next" ? "50%" : undefined,
+            right: turning === "prev" ? "50%" : undefined,
             transformStyle: "preserve-3d",
             transformOrigin: turning === "next" ? "left center" : "right center",
             backfaceVisibility: "hidden",
           }}
-          initial={{ rotateY: turning === "next" ? 0 : 0 }}
-          animate={{ rotateY: turning === "next" ? -175 : 175 }}
+          initial={{ rotateY: 0 }}
+          animate={{ rotateY: turning === "next" ? -172 : 172 }}
           transition={{ duration: 0.62, ease: [0.3, 0, 0.3, 1] }}
         >
-          <div className="h-full w-full overflow-hidden rounded-sm">
+          <div className="h-full w-full overflow-hidden rounded-[3px]">
             <ManuscriptPages
               page={pages[turning === "next" ? spread + 1 : spread]}
               side={turning === "next" ? "right" : "left"}
               project={project}
             />
           </div>
-          {/* page curl shadow */}
+          {/* moving shadow that follows the curl */}
           <div
             className="pointer-events-none absolute inset-0"
-            style={{ background: "linear-gradient(90deg, rgba(0,0,0,0.25), transparent 30%)" }}
+            style={{
+              background:
+                turning === "next"
+                  ? "linear-gradient(90deg, rgba(0,0,0,0.3), transparent 35%)"
+                  : "linear-gradient(270deg, rgba(0,0,0,0.3), transparent 35%)",
+            }}
             aria-hidden
           />
         </motion.div>
@@ -245,44 +272,31 @@ export function StagedBook({
         animate={reduced ? { rotateY: open ? -160 : 0 } : { rotateY: coverRotate }}
         transition={{ duration: reduced ? 0 : 1.0, ease: [0.22, 1, 0.36, 1] }}
       >
-        {/* outer leather face */}
+        {/* outer leather face — SAME identity component as the shelf spine */}
         <div
           className="absolute inset-0 overflow-hidden rounded-l-md rounded-r-sm"
           style={{
-            background: `linear-gradient(135deg, ${l.light}, ${l.base} 55%, ${l.dark})`,
-            boxShadow: "inset 0 0 30px rgba(0,0,0,0.5), 0 20px 36px rgba(0,0,0,0.55)",
+            boxShadow: "0 20px 36px rgba(0,0,0,0.55)",
             backfaceVisibility: "hidden",
           }}
         >
-          {/* gilt frame */}
-          <div className="absolute inset-3 rounded-sm border-2" style={{ borderColor: "rgba(195,164,106,0.55)" }} />
-          <div className="absolute inset-5 rounded-sm border" style={{ borderColor: "rgba(195,164,106,0.3)" }} />
-          {/* inset painted scene */}
-          <div className="absolute inset-x-6 top-10 bottom-20 overflow-hidden rounded-sm border" style={{ borderColor: "rgba(195,164,106,0.4)" }}>
-            <CoverArt scene={project.coverScene ?? "castle"} className="h-full w-full" />
-          </div>
-          {/* embossed title */}
-          <div className="absolute inset-x-4 bottom-5 text-center">
-            <p className="font-[family-name:var(--font-display)] text-sm uppercase tracking-[0.12em] text-[#e8cf93]" style={{ textShadow: "0 1px 1px rgba(0,0,0,0.6)" }}>
-              {project.title}
-            </p>
-          </div>
-          {/* corner bosses */}
-          {["top-2 left-2", "top-2 right-2", "bottom-2 left-2", "bottom-2 right-2"].map((pos) => (
-            <span key={pos} className={`absolute ${pos} h-3 w-3 rounded-full`} style={{ background: "radial-gradient(circle,#d8bd82,#8a6f3a)" }} aria-hidden />
-          ))}
+          <BookCover project={project} face="cover" className="rounded-l-md rounded-r-sm" />
         </div>
-        {/* inner cover (visible when open) */}
+        {/* inner cover (visible when open) — leather edge + marbled endpaper */}
         <div
-          className="absolute inset-0 rounded-l-md"
+          className="absolute inset-0 overflow-hidden rounded-l-md"
           style={{
             transform: "rotateY(180deg)",
             backfaceVisibility: "hidden",
-            background: "linear-gradient(135deg,#e8dcbe,#d6c49c)",
-            boxShadow: "inset 0 0 30px rgba(120,90,50,0.3)",
+            background:
+              "radial-gradient(120% 100% at 80% 20%, #efe3c6, #d8c49a 70%, #c3ad80)",
+            boxShadow: "inset 0 0 30px rgba(120,90,50,0.35)",
           }}
           aria-hidden
-        />
+        >
+          <div className="absolute inset-y-0 right-0 w-3" style={{ background: `linear-gradient(270deg, ${l.edge}, transparent)` }} />
+          <div className="grain absolute inset-0 opacity-[0.08]" />
+        </div>
       </motion.div>
 
       {/* Reading controls */}

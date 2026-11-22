@@ -76,6 +76,52 @@ h1, h2, h3, h4 {
   color: var(--color-wood);
 }
 
+/* ---- Realistic parchment page surface ---------------------- */
+/* Layered to read as aged paper: warm base, mottled fibre, foxing
+   speckle, edge darkening and a soft top-light. Used for open book pages. */
+.page-surface {
+  position: relative;
+  background-color: #efe3c4;
+  background-image:
+    /* soft top light */
+    linear-gradient(180deg, rgba(255, 250, 232, 0.55) 0%, transparent 32%),
+    /* gentle vertical tone shift */
+    linear-gradient(180deg, #f3e8cb 0%, #e8d9b2 55%, #dcc99f 100%),
+    /* foxing / age mottle */
+    radial-gradient(circle at 18% 22%, rgba(120, 88, 46, 0.10) 0%, transparent 9%),
+    radial-gradient(circle at 72% 68%, rgba(120, 88, 46, 0.10) 0%, transparent 11%),
+    radial-gradient(circle at 44% 84%, rgba(120, 88, 46, 0.08) 0%, transparent 8%),
+    radial-gradient(circle at 85% 18%, rgba(120, 88, 46, 0.07) 0%, transparent 7%),
+    /* fine fibre grain */
+    repeating-linear-gradient(94deg, rgba(150, 120, 70, 0.045) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(2deg, rgba(150, 120, 70, 0.035) 0 1px, transparent 1px 4px);
+  color: var(--color-wood);
+  box-shadow:
+    /* darkened edges (all around) */
+    inset 0 0 36px rgba(90, 64, 34, 0.28),
+    inset 0 0 90px rgba(90, 64, 34, 0.12);
+}
+/* Darkening + curvature toward the central binding (set per side). */
+.page-surface.page-left::after,
+.page-surface.page-right::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.page-surface.page-left::after {
+  background:
+    linear-gradient(90deg, transparent 62%, rgba(60, 40, 20, 0.0) 80%, rgba(45, 30, 14, 0.42) 100%),
+    /* subtle sheen that fades toward gutter = curvature */
+    linear-gradient(90deg, rgba(255, 250, 232, 0.25), transparent 30%);
+}
+.page-surface.page-right::after {
+  background:
+    linear-gradient(270deg, transparent 62%, rgba(60, 40, 20, 0.0) 80%, rgba(45, 30, 14, 0.42) 100%),
+    linear-gradient(270deg, rgba(255, 250, 232, 0.25), transparent 30%);
+}
+
+/* ---- Textures ---------------------------------------------- */
 .texture-wood {
   background-color: var(--color-wood);
   background-image:

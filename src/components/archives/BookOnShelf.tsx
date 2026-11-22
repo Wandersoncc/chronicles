@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { motion } from "framer-motion";
 import type { Project } from "@/content/types";
-import { leatherOf } from "./bookArt";
+import { BookCover } from "./BookCover";
 import { useAudio } from "@/lib/audio/AudioProvider";
 import { usePrefersReducedMotion } from "@/lib/hooks/useReducedMotion";
 
@@ -28,7 +28,6 @@ export function BookOnShelf({
 }) {
   const { sfx } = useAudio();
   const reduced = usePrefersReducedMotion();
-  const l = leatherOf(project);
   const ref = useRef<HTMLButtonElement>(null);
 
   // Deterministic per-book variety.
@@ -63,44 +62,13 @@ export function BookOnShelf({
       whileFocus={reduced ? undefined : { y: -10, rotateX: 6, z: 30 }}
       transition={{ type: "spring", stiffness: 260, damping: 22 }}
     >
-      {/* Spine face */}
+      {/* Spine face — shared identity component (same look as the open cover) */}
       <span
         className="absolute inset-0 overflow-hidden rounded-[2px]"
-        style={{
-          background: `linear-gradient(90deg, ${l.dark} 0%, ${l.base} 22%, ${l.light} 50%, ${l.base} 78%, ${l.edge} 100%)`,
-          boxShadow:
-            "inset 0 0 10px rgba(0,0,0,0.45), 0 10px 14px rgba(0,0,0,0.5)",
-        }}
+        style={{ boxShadow: "0 10px 14px rgba(0,0,0,0.5)" }}
         aria-hidden
       >
-        {/* raised bands (nervos) */}
-        {[0.16, 0.34, 0.66, 0.84].map((t) => (
-          <span
-            key={t}
-            className="absolute left-0 right-0"
-            style={{
-              top: `${t * 100}%`,
-              height: 6,
-              background:
-                "linear-gradient(180deg, rgba(255,255,255,0.18), rgba(0,0,0,0.4))",
-            }}
-          />
-        ))}
-        {/* gilt title panel */}
-        <span
-          className="absolute left-1/2 top-[42%] -translate-x-1/2 -translate-y-1/2 rounded-[1px] border px-0.5 py-1 text-center"
-          style={{ borderColor: "rgba(195,164,106,0.6)" }}
-        >
-          <span
-            className="block font-[family-name:var(--font-display)] text-[8px] uppercase leading-tight tracking-wide text-[#e8cf93]"
-            style={{ writingMode: "vertical-rl", textOrientation: "mixed", maxHeight: height * 0.36 }}
-          >
-            {project.loreLabel}
-          </span>
-        </span>
-        {/* gilt flourishes */}
-        <span className="absolute left-1/2 top-[8%] -translate-x-1/2 text-[#c3a46a]">✦</span>
-        <span className="absolute left-1/2 bottom-[6%] -translate-x-1/2 text-[10px] text-[#c3a46a]">❧</span>
+        <BookCover project={project} face="spine" titleMaxH={height * 0.36} />
       </span>
 
       {/* top edge: visible page block (thickness) */}

@@ -22,16 +22,10 @@ export function ManuscriptPages({
 }) {
   return (
     <div
-      className="relative h-full w-full overflow-hidden texture-parchment"
-      style={{
-        boxShadow:
-          side === "left"
-            ? "inset -20px 0 30px -20px rgba(60,40,20,0.5)"
-            : "inset 20px 0 30px -20px rgba(60,40,20,0.5)",
-      }}
+      className={`page-surface ${side === "left" ? "page-left" : "page-right"} relative h-full w-full overflow-hidden`}
     >
-      {/* faint ruling + edge wear */}
-      <div className="grain pointer-events-none absolute inset-0 opacity-30" aria-hidden />
+      {/* paper fibre noise */}
+      <div className="grain pointer-events-none absolute inset-0 opacity-[0.07]" aria-hidden />
 
       <div className="relative flex h-full flex-col px-7 py-8">
         {page.kind === "blank" ? (
