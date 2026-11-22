@@ -2,8 +2,9 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { profile } from "@/content/profile";
-import { Landscape } from "./Landscape";
+import { FantasyVista } from "./FantasyVista";
 import { GlyphButton } from "@/components/ui/GlyphButton";
+import { GoldenTitle } from "@/components/ui/GoldenTitle";
 import { Divider } from "@/components/ui/Ornament";
 import { usePrefersReducedMotion } from "@/lib/hooks/useReducedMotion";
 
@@ -44,7 +45,7 @@ export function Intro({
       initial={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: reduced ? 0 : 1 } }}
     >
-      <Landscape dim />
+      <FantasyVista dim />
 
       {/* Skip — always reachable, top of DOM order for keyboard users */}
       <button
@@ -68,17 +69,13 @@ export function Intro({
           The Chronicles of a Developer
         </motion.p>
 
-        <motion.h1
-          variants={item}
-          className="mt-6 text-6xl font-semibold tracking-wide gold-text sm:text-7xl md:text-8xl"
-          style={{ textShadow: "0 2px 30px rgba(0,0,0,0.5)" }}
-        >
-          {profile.name}
-        </motion.h1>
+        <motion.div variants={item} className="mt-6">
+          <GoldenTitle text={profile.name} />
+        </motion.div>
 
         <motion.p
           variants={item}
-          className="mt-4 text-lg text-[var(--color-parchment)] sm:text-xl"
+          className="mt-10 text-lg text-[var(--color-parchment)] sm:text-xl"
         >
           {profile.role}
         </motion.p>

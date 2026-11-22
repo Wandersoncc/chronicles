@@ -1,6 +1,6 @@
 /**
- * File-based sound-effects manifest. These are original synthesised clips
- * shipped in /public (see public/README.txt), referenced by key.
+ * File-based sound-effects manifest. These are short clips trimmed from the
+ * owner's real recordings (public/*.ogg) into the mp3s referenced below.
  *
  * The SamplePlayer loads them lazily, reuses a small pool so rapid triggers
  * don't stack harshly, and throttles repeats (important for page turns during
