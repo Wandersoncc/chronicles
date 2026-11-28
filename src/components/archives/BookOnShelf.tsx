@@ -4,7 +4,7 @@ import { useRef } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import type { Project } from "@/content/types";
-import type { BookAsset } from "@/content/assets";
+import { type BookAsset, activeBookArt } from "@/content/assets";
 import { useAudio } from "@/lib/audio/AudioProvider";
 import { usePrefersReducedMotion } from "@/lib/hooks/useReducedMotion";
 
@@ -74,7 +74,7 @@ export function BookOnShelf({
         />
         {/* the real book cut-out */}
         <Image
-          src={asset.art}
+          src={activeBookArt(asset)}
           alt=""
           fill
           sizes="12vw"

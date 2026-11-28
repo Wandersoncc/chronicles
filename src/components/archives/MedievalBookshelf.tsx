@@ -4,7 +4,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import type { Project } from "@/content/types";
-import { bookAssets, library } from "@/content/assets";
+import {
+  bookAssets,
+  library,
+  activeShelf,
+  booksIllustratedReady,
+} from "@/content/assets";
 import { BookOnShelf } from "./BookOnShelf";
 import { StagedBook } from "./StagedBook";
 import type { BookPhase } from "./bookPhase";
@@ -88,10 +93,10 @@ export function MedievalBookshelf({ projects }: { projects: Project[] }) {
         className="relative mx-auto w-full max-w-4xl overflow-hidden rounded-md shadow-2xl"
         style={{ aspectRatio: `${library.shelfSize.w} / ${library.shelfSize.h}` }}
       >
-        {/* Empty shelf scene */}
+        {/* Shelf scene (illustrated when ready, else the placeholder) */}
         <Image
-          src={library.shelfEmpty}
-          alt="An ornate medieval bookshelf of dark carved wood, flanked by marble busts, ivy, a candle and an hourglass."
+          src={activeShelf}
+          alt="An ornate medieval bookshelf flanked by busts, ivy, a candle and an hourglass."
           fill
           priority
           sizes="(max-width: 896px) 100vw, 896px"
@@ -118,6 +123,20 @@ export function MedievalBookshelf({ projects }: { projects: Project[] }) {
           />
         ))}
       </div>
+
+      {/* Honest notice while the shelf/book art is still the mismatched,
+          semi-realistic placeholder (the open book is illustrated). Removed
+          automatically once the illustrated assets are flagged ready. */}
+      {!(library.shelfIllustratedReady && booksIllustratedReady) ? (
+        <p
+          className="mx-auto mt-4 max-w-2xl rounded-sm border border-[var(--color-gold-aged)]/40 bg-[var(--color-soft-black)]/55 px-4 py-2 text-center text-xs text-[var(--color-ivory)]/70"
+          style={{ fontFamily: "var(--font-serif)" }}
+        >
+          Note: the shelf and closed books are placeholder art in a different
+          (semi-realistic) style. Illustrated versions matching the open book
+          are pending — drop them in and they replace these automatically.
+        </p>
+      ) : null}
 
       {/* Staged overlay */}
       <AnimatePresence>

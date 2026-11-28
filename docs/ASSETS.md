@@ -61,3 +61,28 @@ cinematic light; painterly fantasy consistent with the shelf art.
 - The book cut-outs already carry their own lighting and perspective; the shelf
   overlay positions them by percentage in `bookAssets[].pos`, so re-exported
   books of similar size will line up without code changes.
+
+## Archives style unification — ASSETS NEEDED (declared)
+
+The approved open book (`assets/books/open-book-ui.png`) is **illustrated
+anime/fantasy game-art** (soft clean outlines, flat-ish digital painting, calm
+cream/blue/gold palette). The current shelf and the eight closed books are a
+different **semi-realistic / rendered** style and are therefore **not
+compatible**. This cannot be fixed with CSS filters — it needs re-illustrated
+raster assets. The component is wired to swap them in automatically:
+
+- Shelf: add `assets/scenes/estante-vazia-ui.png`, then set
+  `library.shelfIllustratedReady = true` in `src/content/assets.ts`.
+- Closed books: add `assets/books/01-ruinas-ui.png` … `08-moinho-ui.png`, then
+  set `booksIllustratedReady = true`.
+
+Until both flags are true, the Archives shows an honest "placeholder art"
+notice and keeps using the current images (nothing breaks).
+
+| Asset | Path | Native now | Needed | Transparency | Notes / perspective |
+| --- | --- | --- | --- | --- | --- |
+| Illustrated empty shelf | `assets/scenes/estante-vazia-ui.png` | n/a | **1920×768** (match 952×373 ≈ 2.55:1) | no | Front-on ornate wooden shelf in the SAME illustrated style as the open book: soft outlines, flat digital paint, calm palette, gentle light, empty plank where books sit. Keep busts/ivy/candle optional but stylised, not photoreal. |
+| Illustrated closed books ×8 | `assets/books/01-ruinas-ui.png` … `08-moinho-ui.png` | ~130×260 | **~300×560** each | **yes** | Each a 3/4-view closed book (spine + illustrated cover) matching the open-book line/colour language; keep the eight motifs (ruins, tree, ship, mountain, castle, bridge, moon, windmill) and colour variety, but illustrated — not realistic leather. |
+
+Recommended: WebP/AVIF or PNG; keep outlines and palette consistent with
+`open-book-ui.png` so the closed→open transition reads as one object.

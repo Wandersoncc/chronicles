@@ -51,10 +51,25 @@ export const regionScenes: Record<
   "messengers-hall": { src: `${SCENES}/messengers-hall.webp`, ready: false },
 };
 
-/** Library (Archives) scene + the open/closed book bases. */
+/**
+ * STYLE UNIFICATION (Archives)
+ * The approved open book (open-book-ui.png) is illustrated anime/fantasy
+ * game-art. The current shelf (estante-vazia.png) and the eight closed books
+ * are a different, semi-realistic/rendered style — they are NOT compatible and
+ * must be re-illustrated (see docs/ASSETS.md). We do NOT fake consistency with
+ * CSS filters.
+ *
+ * `shelfIllustratedReady` / per-book `illustrated` flags let the illustrated
+ * replacements drop in by filename without touching components. Until then the
+ * region shows an honest "art being re-illustrated" notice over the mismatched
+ * placeholders.
+ */
 export const library = {
-  /** Shelf with the gap where books sit removed — the clean backdrop. */
+  /** Current (semi-realistic) shelf — placeholder until the illustrated one lands. */
   shelfEmpty: `${SCENES}/estante-vazia.png`,
+  /** Illustrated shelf to match the open book. Drop the file and flip the flag. */
+  shelfIllustrated: `${SCENES}/estante-vazia-ui.png`,
+  shelfIllustratedReady: false,
   /** Reference composite (books in place) — not used at runtime, kept for QA. */
   shelfFull: `${SCENES}/estante-com-livros.png`,
   /**
@@ -70,6 +85,11 @@ export const library = {
   openBookSize: { w: 1535, h: 1024 },
 } as const;
 
+/** Active shelf source (illustrated when ready, else the placeholder). */
+export const activeShelf = library.shelfIllustratedReady
+  ? library.shelfIllustrated
+  : library.shelfEmpty;
+
 /**
  * The eight book cut-outs, in shelf order (left → right). `art` is the
  * transparent PNG of that physical book. `pos` places it on the shelf as
@@ -80,20 +100,41 @@ export const library = {
  *   lean   — small resting tilt (deg) to echo the painted perspective
  */
 export interface BookAsset {
+  /** Current (semi-realistic) cut-out — placeholder until re-illustrated. */
   art: string;
+  /** Illustrated replacement (same subject, open-book style). */
+  artIllustrated: string;
   size: { w: number; h: number };
   pos: { cx: number; bottom: number; width: number; lean: number };
 }
 
+/** Flip to true once the eight illustrated book cut-outs are in place. */
+export const booksIllustratedReady = false;
+
+/** Resolve the book image to show (illustrated when ready, else placeholder). */
+export const activeBookArt = (b: BookAsset): string =>
+  booksIllustratedReady ? b.artIllustrated : b.art;
+
+const mk = (
+  n: string,
+  size: { w: number; h: number },
+  pos: BookAsset["pos"],
+): BookAsset => ({
+  art: `${BOOKS}/${n}.png`,
+  artIllustrated: `${BOOKS}/${n}-ui.png`,
+  size,
+  pos,
+});
+
 export const bookAssets: BookAsset[] = [
-  { art: `${BOOKS}/01-ruinas.png`,   size: { w: 139, h: 259 }, pos: { cx: 18.05, bottom: 68, width: 10.5, lean: -1 } },
-  { art: `${BOOKS}/02-arvore.png`,   size: { w: 131, h: 260 }, pos: { cx: 27.16, bottom: 68, width: 10.0, lean: 0.5 } },
-  { art: `${BOOKS}/03-navio.png`,    size: { w: 132, h: 259 }, pos: { cx: 36.28, bottom: 68, width: 10.1, lean: -0.5 } },
-  { art: `${BOOKS}/04-montanha.png`, size: { w: 132, h: 258 }, pos: { cx: 45.39, bottom: 68, width: 10.1, lean: 0 } },
-  { art: `${BOOKS}/05-castelo.png`,  size: { w: 129, h: 259 }, pos: { cx: 54.5,  bottom: 68, width: 9.9,  lean: 0.5 } },
-  { art: `${BOOKS}/06-ponte.png`,    size: { w: 129, h: 260 }, pos: { cx: 63.62, bottom: 68, width: 9.9,  lean: -0.5 } },
-  { art: `${BOOKS}/07-lua.png`,      size: { w: 128, h: 260 }, pos: { cx: 72.73, bottom: 68, width: 9.8,  lean: 1 } },
-  { art: `${BOOKS}/08-moinho.png`,   size: { w: 134, h: 261 }, pos: { cx: 81.84, bottom: 68, width: 10.3, lean: -1 } },
+  mk("01-ruinas", { w: 139, h: 259 }, { cx: 18.05, bottom: 68, width: 10.5, lean: -1 }),
+  mk("02-arvore", { w: 131, h: 260 }, { cx: 27.16, bottom: 68, width: 10.0, lean: 0.5 }),
+  mk("03-navio", { w: 132, h: 259 }, { cx: 36.28, bottom: 68, width: 10.1, lean: -0.5 }),
+  mk("04-montanha", { w: 132, h: 258 }, { cx: 45.39, bottom: 68, width: 10.1, lean: 0 }),
+  mk("05-castelo", { w: 129, h: 259 }, { cx: 54.5, bottom: 68, width: 9.9, lean: 0.5 }),
+  mk("06-ponte", { w: 129, h: 260 }, { cx: 63.62, bottom: 68, width: 9.9, lean: -0.5 }),
+  mk("07-lua", { w: 128, h: 260 }, { cx: 72.73, bottom: 68, width: 9.8, lean: 1 }),
+  mk("08-moinho", { w: 134, h: 261 }, { cx: 81.84, bottom: 68, width: 10.3, lean: -1 }),
 ];
 
 /**

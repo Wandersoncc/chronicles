@@ -5,7 +5,7 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Project } from "@/content/types";
-import { type BookAsset, library, openBookLayout } from "@/content/assets";
+import { type BookAsset, library, openBookLayout, activeBookArt } from "@/content/assets";
 import { ReaderPages } from "./ReaderPages";
 import { buildPages } from "./pages";
 import type { BookPhase } from "./bookPhase";
@@ -141,7 +141,7 @@ export function StagedBook({
           aria-hidden={open}
         >
           <Image
-            src={asset.art}
+            src={activeBookArt(asset)}
             alt={open ? "" : `The cover of ${project.title}`}
             fill
             sizes="40vw"
