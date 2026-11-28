@@ -5,8 +5,8 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Project } from "@/content/types";
-import { type BookAsset, library } from "@/content/assets";
-import { OpenBook } from "./OpenBook";
+import { type BookAsset, library, openBookLayout } from "@/content/assets";
+import { ReaderPages } from "./ReaderPages";
 import { buildPages } from "./pages";
 import type { BookPhase } from "./bookPhase";
 import { isOpen } from "./bookPhase";
@@ -15,10 +15,9 @@ import { usePrefersReducedMotion } from "@/lib/hooks/useReducedMotion";
 
 /**
  * The selected book on centre stage. While closed it is the book's own cut-out
- * image; opening cross-dissolves into OpenBook, which reconstructs the open
- * book from sharp tiled textures (crisp at any size — no upscaled PNG). Page
- * turns animate a leaf; closing reverses the sequence. One continuous object
- * from shelf to reading.
+ * image; opening cross-dissolves into the approved illustrated open-book PNG
+ * (library.openBook), over which the project text is laid out in safe zones
+ * (openBookLayout). The art is never redrawn — only positioned and filled.
  */
 export function StagedBook({
   project,
@@ -151,23 +150,37 @@ export function StagedBook({
           />
         </motion.div>
 
-        {/* OPEN book — reconstructed in sharp texture layers (not a blurry PNG) */}
+        {/* OPEN book — the approved illustrated PNG as the base image */}
         <motion.div
-          className="absolute inset-0 flex items-center justify-center"
+          className="absolute inset-0"
           initial={false}
           animate={{ opacity: open ? 1 : 0 }}
           transition={{ duration: reduced ? 0 : 0.6, delay: open && !reduced ? 0.25 : 0 }}
           style={{ pointerEvents: open ? "auto" : "none" }}
         >
-          <OpenBook
-            width={OPEN_W}
-            height={OPEN_H}
-            pages={pages}
-            spread={spread}
-            turning={turning}
-            project={project}
-            reduced={reduced}
+          <Image
+            src={library.openBook}
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 820px) 96vw, 760px"
+            className="select-none object-contain drop-shadow-[0_30px_50px_rgba(0,0,0,0.6)]"
+            draggable={false}
           />
+
+          {/* Text overlays in the safe zones (never cover the art) */}
+          <TextZone layout={openBookLayout.leftPage}>
+            <ReaderPages page={pages[spread]} side="left" project={project} turning={turning} reduced={reduced} />
+          </TextZone>
+          <TextZone layout={openBookLayout.rightPage}>
+            <ReaderPages
+              page={pages[Math.min(spread + 1, pages.length - 1)]}
+              side="right"
+              project={project}
+              turning={turning}
+              reduced={reduced}
+            />
+          </TextZone>
         </motion.div>
 
         {/* Reading controls */}
@@ -189,6 +202,29 @@ export function StagedBook({
         )}
       </div>
     </motion.div>
+  );
+}
+
+/** Absolute text zone positioned as a percentage of the open-book image. */
+function TextZone({
+  layout,
+  children,
+}: {
+  layout: { top: number; left: number; width: number; height: number };
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className="absolute overflow-hidden"
+      style={{
+        top: `${layout.top}%`,
+        left: `${layout.left}%`,
+        width: `${layout.width}%`,
+        height: `${layout.height}%`,
+      }}
+    >
+      {children}
+    </div>
   );
 }
 

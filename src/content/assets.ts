@@ -15,8 +15,6 @@ const DECOR = "/assets/decorations";
 /** Textures (tileable raster) used to give surfaces real materiality. */
 export const textures = {
   paper: `${TEXTURES}/papel.png`,
-  /** Higher-resolution aged paper (seamless, sharpened) for large page fills. */
-  paperLarge: `${TEXTURES}/papel-grande.webp`,
   leather: `${TEXTURES}/couro.png`,
   wood: `${TEXTURES}/madeira.png`,
   gold: `${TEXTURES}/ouro.png`,
@@ -59,13 +57,17 @@ export const library = {
   shelfEmpty: `${SCENES}/estante-vazia.png`,
   /** Reference composite (books in place) — not used at runtime, kept for QA. */
   shelfFull: `${SCENES}/estante-com-livros.png`,
-  /** Base image of an open book; text is overlaid onto its pages. */
-  openBook: `${BOOKS}/livro-aberto.png`,
+  /**
+   * Approved illustrated open-book art (anime/fantasy game-art style). Used
+   * directly as the reader's base image; HTML text is overlaid on top. Do not
+   * redraw this in CSS/SVG.
+   */
+  openBook: `${BOOKS}/open-book-ui.png`,
   closedBook: `${BOOKS}/livro-fechado.png`,
   /** Intrinsic pixel size of the shelf art (for aspect ratio). */
   shelfSize: { w: 952, h: 373 },
   /** Intrinsic pixel size of the open-book art. */
-  openBookSize: { w: 502, h: 278 },
+  openBookSize: { w: 1535, h: 1024 },
 } as const;
 
 /**
@@ -95,11 +97,14 @@ export const bookAssets: BookAsset[] = [
 ];
 
 /**
- * Text-overlay geometry for the open-book reader, as percentages of the
- * open-book image. Each page is the safe writing area inside the ornamental
- * frame; tuned to livro-aberto.png (502×278, pages curving toward the gutter).
+ * Safe text zones for the illustrated open book (open-book-ui.png, 1535×1024),
+ * as percentages of the image. Tuned to sit inside the gilt frames, clear of
+ * the spine/gutter, the gold corner guards, and — on the right page — ABOVE the
+ * blue ruins illustration in the lower-right. Never cover the art.
  */
 export const openBookLayout = {
-  leftPage: { top: 14, left: 9, width: 33, height: 70 },
-  rightPage: { top: 14, left: 58, width: 33, height: 70 },
+  /** Left page: title, subtitle, short summary. */
+  leftPage: { top: 18, left: 13.5, width: 29, height: 58 },
+  /** Right page: chapter + main text, kept above the ruins (which start ~48%). */
+  rightPage: { top: 16, left: 56.5, width: 29, height: 30 },
 } as const;
