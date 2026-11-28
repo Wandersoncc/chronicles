@@ -1,0 +1,94 @@
+{
+  "scenes/estante-com-livros.png": [
+    956,
+    373
+  ],
+  "scenes/estante-vazia.png": [
+    952,
+    373
+  ],
+  "books/01-ruinas.png": [
+    139,
+    259
+  ],
+  "books/02-arvore.png": [
+    131,
+    260
+  ],
+  "books/03-navio.png": [
+    132,
+    259
+  ],
+  "books/04-montanha.png": [
+    132,
+    258
+  ],
+  "books/05-castelo.png": [
+    129,
+    259
+  ],
+  "books/06-ponte.png": [
+    129,
+    260
+  ],
+  "books/07-lua.png": [
+    128,
+    260
+  ],
+  "books/08-moinho.png": [
+    134,
+    261
+  ],
+  "books/livro-aberto.png": [
+    502,
+    278
+  ],
+  "books/livro-fechado.png": [
+    195,
+    261
+  ],
+  "textures/papel.png": [
+    220,
+    119
+  ],
+  "textures/couro.png": [
+    178,
+    119
+  ],
+  "textures/madeira.png": [
+    188,
+    119
+  ],
+  "textures/ouro.png": [
+    168,
+    119
+  ],
+  "textures/tecido-verde.png": [
+    145,
+    119
+  ],
+  "decorations/divisor-1.png": [
+    296,
+    34
+  ],
+  "decorations/divisor-2.png": [
+    322,
+    24
+  ],
+  "decorations/canto.png": [
+    93,
+    97
+  ],
+  "decorations/selo-vermelho.png": [
+    112,
+    99
+  ],
+  "decorations/selo-verde.png": [
+    102,
+    99
+  ],
+  "decorations/selo-azul.png": [
+    103,
+    99
+  ]
+}

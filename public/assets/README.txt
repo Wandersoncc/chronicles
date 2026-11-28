@@ -1,0 +1,1 @@
+Assets extraídos da prancha gerada. PNGs de livros e ornamentos têm transparência por segmentação de fundo claro. As estantes são recortes da prancha, não da imagem original; o alinhamento precisa ser ajustado no frontend. Texturas têm resolução limitada pela prancha.
