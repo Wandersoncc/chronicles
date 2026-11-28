@@ -1,35 +1,28 @@
 import type { Project } from "@/content/types";
 
 /**
- * A single manuscript page descriptor. The reader renders these two at a time
- * as an open spread. Pages are padded to an even count so every spread has a
- * left and a right leaf.
+ * A single manuscript page descriptor. The reader shows two at a time as an
+ * open spread. Pages are padded to an even count so every spread is balanced.
+ * Content is organised as chapters (The Tale / Challenge / Craft / Instruments
+ * / Outcome). Unwritten volumes get an honest "chapter to come" page.
  */
-export type PageKind =
-  | "title"
-  | "prose"
-  | "list"
-  | "tech"
-  | "links"
-  | "blank";
+export type PageKind = "title" | "prose" | "list" | "tech" | "links" | "blank";
 
 export interface PageData {
   kind: PageKind;
+  /** Chapter eyebrow, e.g. "Chapter II". */
+  chapter?: string;
   heading?: string;
-  /** Paragraphs for prose pages. */
   body?: string[];
-  /** Items for list / tech pages. */
   items?: string[];
-  /** Small folio label at the foot of the page. */
   folio?: string;
   dropCap?: boolean;
 }
 
-/** Build the ordered pages for a project, padded to an even count. */
 export function buildPages(project: Project): PageData[] {
   const pages: PageData[] = [];
 
-  // 1. Title / frontispiece
+  // Frontispiece
   pages.push({
     kind: "title",
     heading: project.title,
@@ -37,60 +30,83 @@ export function buildPages(project: Project): PageData[] {
     folio: project.loreLabel,
   });
 
-  // 2. Description / objectives
+  if (project.unwritten) {
+    pages.push({
+      kind: "prose",
+      chapter: "A Blank Chapter",
+      heading: "Yet to be written",
+      body: project.description,
+      dropCap: true,
+      folio: "~",
+    });
+    pad(pages);
+    return pages;
+  }
+
+  // The Tale
   pages.push({
     kind: "prose",
+    chapter: "Chapter I",
     heading: "The Tale",
     body: project.description,
     dropCap: true,
     folio: "i",
   });
 
-  if (project.objectives?.length) {
+  // The Challenge
+  if (project.challenges?.length) {
     pages.push({
       kind: "list",
-      heading: "Purpose",
-      items: project.objectives,
+      chapter: "Chapter II",
+      heading: "The Challenge",
+      items: project.challenges,
       folio: "ii",
     });
   }
 
+  // The Craft (features / how it works)
   if (project.features?.length) {
     pages.push({
       kind: "list",
-      heading: "Workings",
+      chapter: "Chapter III",
+      heading: "The Craft",
       items: project.features,
       folio: "iii",
     });
   }
 
-  // Tech
-  pages.push({
-    kind: "tech",
-    heading: "Tools of the Craft",
-    items: project.tech,
-    folio: "iv",
-  });
-
-  if (project.challenges?.length) {
+  // Objectives, if any, fold into an aims page
+  if (project.objectives?.length) {
     pages.push({
       kind: "list",
-      heading: "Trials Faced",
-      items: project.challenges,
-      folio: "v",
+      chapter: "Chapter IV",
+      heading: "The Purpose",
+      items: project.objectives,
+      folio: "iv",
     });
   }
 
-  // Links (always last content page)
+  // The Instruments (tech)
+  pages.push({
+    kind: "tech",
+    chapter: "Chapter V",
+    heading: "The Instruments",
+    items: project.tech,
+    folio: "v",
+  });
+
+  // The Outcome / whereabouts (links)
   pages.push({
     kind: "links",
-    heading: "Whereabouts",
+    chapter: "Chapter VI",
+    heading: "The Outcome",
     folio: "vi",
   });
 
-  // Pad to even so spreads are balanced.
-  if (pages.length % 2 !== 0) {
-    pages.push({ kind: "blank" });
-  }
+  pad(pages);
   return pages;
+}
+
+function pad(pages: PageData[]) {
+  if (pages.length % 2 !== 0) pages.push({ kind: "blank" });
 }

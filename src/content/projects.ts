@@ -1,13 +1,13 @@
 import type { Project } from "./types";
 
 /**
- * The Archives — each project is a book on the shelf.
- * Links are null until the owner provides real ones. Never fabricate
- * URLs, metrics, or outcomes. `placeholder: true` marks entries whose
- * details still need the owner's real description.
+ * The Archives — each project is one of the eight physical books on the shelf
+ * (bound by `bookIndex` to an asset in content/assets.ts). Links are null until
+ * the owner provides real ones; never fabricate URLs, metrics or outcomes.
  *
- * `leather` and `coverScene` only affect the painted binding — they give each
- * volume its own identity while keeping the collection coherent.
+ * There are eight books but only a few written projects, so the remaining
+ * volumes are marked `unwritten` — real books on the shelf whose chapters are
+ * honestly "yet to be written", never filled with fake content.
  */
 export const projects: Project[] = [
   {
@@ -36,8 +36,7 @@ export const projects: Project[] = [
     repoUrl: null,
     demoUrl: null,
     spine: "#3f6b52",
-    leather: "forest",
-    coverScene: "ship",
+    bookIndex: 0,
     placeholder: true,
   },
   {
@@ -48,9 +47,7 @@ export const projects: Project[] = [
     description: [
       "A REST API implemented with Node.js and the Express framework, exposing structured endpoints over HTTP.",
     ],
-    objectives: [
-      "Expose structured, predictable resources over HTTP.",
-    ],
+    objectives: ["Expose structured, predictable resources over HTTP."],
     features: [
       "RESTful endpoints following consistent resource conventions.",
       "Request validation and graceful error responses.",
@@ -63,8 +60,7 @@ export const projects: Project[] = [
     repoUrl: null,
     demoUrl: null,
     spine: "#6b5a3f",
-    leather: "umber",
-    coverScene: "bridge",
+    bookIndex: 2,
     placeholder: true,
   },
   {
@@ -75,9 +71,7 @@ export const projects: Project[] = [
     description: [
       "A full web application wired to a database, handling persistent data across the stack.",
     ],
-    objectives: [
-      "Persist and manage data reliably across the full stack.",
-    ],
+    objectives: ["Persist and manage data reliably across the full stack."],
     features: [
       "Client-server data flow with a shared, consistent model.",
       "Clean state management and data fetching.",
@@ -90,8 +84,40 @@ export const projects: Project[] = [
     repoUrl: null,
     demoUrl: null,
     spine: "#4a4f6b",
-    leather: "midnight",
-    coverScene: "castle",
+    bookIndex: 4,
     placeholder: true,
   },
+
+  // --- Unwritten volumes: real books, honest empty chapters ------------
+  ...unwrittenVolume("volume-of-tales", "A Volume of Tales", "The Unwritten", 1),
+  ...unwrittenVolume("voyage-log", "The Voyage Log", "Seas Yet Uncharted", 3),
+  ...unwrittenVolume("keep-of-ideas", "The Keep of Ideas", "Walls Not Yet Raised", 5),
+  ...unwrittenVolume("nightfall-codex", "The Nightfall Codex", "Written Under the Moon", 6),
+  ...unwrittenVolume("millwright-notes", "The Millwright's Notes", "Gears Still Turning", 7),
 ];
+
+/** Build an honest placeholder volume bound to a shelf book. */
+function unwrittenVolume(
+  id: string,
+  title: string,
+  loreLabel: string,
+  bookIndex: number,
+): Project[] {
+  return [
+    {
+      id,
+      title,
+      loreLabel,
+      summary: "A volume whose chapters are yet to be written.",
+      description: [
+        "This book waits on the shelf for a story still to come. When a new project is finished, its tale will be inscribed on these pages.",
+      ],
+      tech: [],
+      repoUrl: null,
+      demoUrl: null,
+      spine: "#5a4433",
+      bookIndex,
+      unwritten: true,
+    },
+  ];
+}

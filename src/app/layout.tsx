@@ -31,6 +31,34 @@ const garamond = localFont({
   ],
 });
 
+const cinzelDecorative = localFont({
+  variable: "--font-cinzel-decorative",
+  display: "swap",
+  src: [
+    { path: "./fonts/CinzelDecorative-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/CinzelDecorative-700.woff2", weight: "700", style: "normal" },
+  ],
+});
+
+const cormorant = localFont({
+  variable: "--font-cormorant",
+  display: "swap",
+  src: [
+    { path: "./fonts/CormorantGaramond-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/CormorantGaramond-400italic.woff2", weight: "400", style: "italic" },
+    { path: "./fonts/CormorantGaramond-500.woff2", weight: "500", style: "normal" },
+  ],
+});
+
+const imFell = localFont({
+  variable: "--font-imfell",
+  display: "swap",
+  src: [
+    { path: "./fonts/IMFellEnglish-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/IMFellEnglish-400italic.woff2", weight: "400", style: "italic" },
+  ],
+});
+
 const uncial = localFont({
   variable: "--font-uncial",
   display: "swap",
@@ -74,7 +102,7 @@ export default function RootLayout({
   return (
     <html lang={site.locale} suppressHydrationWarning>
       <body
-        className={`${cinzel.variable} ${garamond.variable} ${uncial.variable} antialiased`}
+        className={`${cinzel.variable} ${cinzelDecorative.variable} ${cormorant.variable} ${garamond.variable} ${imFell.variable} ${uncial.variable} antialiased`}
       >
         <a href="#main" className="skip-link">
           Skip to content

@@ -2,9 +2,11 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import type { Region } from "@/content/types";
+import { regionScenes } from "@/content/assets";
 import { useAudio } from "@/lib/audio/AudioProvider";
 import { usePrefersReducedMotion } from "@/lib/hooks/useReducedMotion";
 import { Divider } from "@/components/ui/Ornament";
@@ -29,6 +31,8 @@ export function RegionShell({
 }) {
   const { setRegionTheme, sfx } = useAudio();
   const reduced = usePrefersReducedMotion();
+  const scene = regionScenes[region.id];
+  const hasScene = scene?.ready;
 
   useEffect(() => {
     setRegionTheme(region.id);
@@ -49,17 +53,47 @@ export function RegionShell({
         </Link>
       </div>
 
-      {/* Hero band */}
-      <header className="relative flex min-h-[48vh] items-center justify-center overflow-hidden px-6 pt-24 pb-12 text-center">
+      {/* Hero band — cinematic scene image when provided, else textured fallback */}
+      <header className="relative flex min-h-[56vh] items-center justify-center overflow-hidden px-6 pt-24 pb-14 text-center">
         <div className="absolute inset-0" aria-hidden>
-          {background}
+          {hasScene ? (
+            <>
+              <div
+                className="absolute inset-0"
+                style={
+                  reduced
+                    ? undefined
+                    : { transform: "scale(1.08)", transition: "transform 0.6s var(--ease-cinematic)" }
+                }
+              >
+                <Image
+                  src={scene.src}
+                  alt=""
+                  fill
+                  priority
+                  sizes="100vw"
+                  className="object-cover object-center"
+                />
+              </div>
+              {/* fade the scene into the page below so there's no hard edge */}
+              <div
+                className="absolute inset-x-0 bottom-0 h-2/5"
+                style={{
+                  background:
+                    "linear-gradient(180deg, transparent, var(--color-soft-black) 92%)",
+                }}
+              />
+            </>
+          ) : (
+            background
+          )}
           <div
             className="absolute inset-0"
             style={{
               background: `radial-gradient(90% 70% at 50% 30%, ${region.mood}22, transparent 65%)`,
             }}
           />
-          <div className="absolute inset-0 bg-[var(--color-soft-black)]/35" />
+          <div className={`absolute inset-0 ${hasScene ? "bg-[var(--color-soft-black)]/20" : "bg-[var(--color-soft-black)]/35"}`} />
           <div className="grain absolute inset-0" />
         </div>
 
@@ -71,11 +105,14 @@ export function RegionShell({
         >
           <p
             className="font-[family-name:var(--font-display)] text-xs uppercase tracking-[0.4em]"
-            style={{ color: region.mood }}
+            style={{ color: region.mood, textShadow: "0 1px 6px rgba(0,0,0,0.6)" }}
           >
             {region.plainName}
           </p>
-          <h1 className="mt-4 text-5xl font-semibold gold-text sm:text-6xl">
+          <h1
+            className="mt-4 text-5xl gold-text sm:text-6xl"
+            style={{ fontFamily: "var(--font-decorative)", fontWeight: 700, textShadow: "0 2px 16px rgba(0,0,0,0.5)" }}
+          >
             {region.title}
           </h1>
           <div className="mx-auto my-6 w-40">

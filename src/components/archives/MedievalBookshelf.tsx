@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import type { Project } from "@/content/types";
+import { bookAssets, library } from "@/content/assets";
 import { BookOnShelf } from "./BookOnShelf";
 import { StagedBook } from "./StagedBook";
 import type { BookPhase } from "./bookPhase";
@@ -12,14 +13,12 @@ import { useAudio } from "@/lib/audio/AudioProvider";
 import { usePrefersReducedMotion } from "@/lib/hooks/useReducedMotion";
 
 /**
- * A small interactive medieval library. The ornate shelf (estante.png) is the
- * scene; the books are independent 3D objects standing on its plank. Selecting
- * one runs a continuous cinematic sequence — pull out of the exact shelf gap,
- * travel to centre, rotate, open, read — then reverses it so the very same
- * book slots back into place. Continuity is achieved with a FLIP: the staged
- * book animates from the clicked book's real screen rectangle.
- *
- * Sounds (real MP3s in /public) fire precisely at each phase boundary.
+ * The interactive medieval library. The empty-shelf photograph is the scene;
+ * the eight provided book cut-outs are positioned over the plank by
+ * proportional coordinates (so they stay aligned at any width). Selecting a
+ * book runs a continuous sequence — pull from its exact spot (FLIP), travel to
+ * centre, open the real open-book image with the project's pages — then
+ * reverses back into the same gap. Real sound samples fire per phase.
  */
 export function MedievalBookshelf({ projects }: { projects: Project[] }) {
   const reduced = usePrefersReducedMotion();
@@ -41,16 +40,14 @@ export function MedievalBookshelf({ projects }: { projects: Project[] }) {
   };
   useEffect(() => () => clearTimers(), []);
 
-  // Forward sequence: pull → centre → open → read, with synced sounds.
   const select = useCallback(
     (project: Project, rect: DOMRect) => {
-      if (activeId) return; // ignore clicks mid-sequence
+      if (activeId) return;
       clearTimers();
       setOriginRect(rect);
       setActiveId(project.id);
       setPhase("pulling");
       playSample("book-pull", 0, 1);
-
       after(560, () => setPhase("centering"));
       after(1240, () => {
         setPhase("opening");
@@ -62,7 +59,6 @@ export function MedievalBookshelf({ projects }: { projects: Project[] }) {
     [activeId, playSample],
   );
 
-  // Reverse sequence: close → return → rest.
   const close = useCallback(() => {
     clearTimers();
     setPhase("closing");
@@ -81,62 +77,64 @@ export function MedievalBookshelf({ projects }: { projects: Project[] }) {
 
   const staged = isStaged(phase);
 
+  // Pair each project with its bound book asset.
+  const shelf = projects
+    .map((p) => ({ project: p, asset: bookAssets[p.bookIndex] }))
+    .filter((e) => e.asset);
+
   return (
     <div className="relative">
-      {/* ---- Shelf scene with books standing on the plank ------------- */}
-      <div className="relative mx-auto w-full max-w-3xl" style={{ perspective: 1800 }}>
-        <div className="relative aspect-[1923/818] w-full overflow-hidden rounded-md shadow-2xl">
-          <Image
-            src="/estante.png"
-            alt="An ornate medieval bookshelf of dark carved wood, flanked by marble busts, ivy, a candle and an hourglass."
-            fill
-            priority
-            sizes="(max-width: 768px) 100vw, 768px"
-            className="object-cover"
-          />
-          {/* warm reading glow that dims while a book is staged */}
-          <motion.div
-            className="pointer-events-none absolute inset-0"
-            style={{ background: "radial-gradient(60% 50% at 50% 40%, rgba(255,210,140,0.12), transparent 70%)" }}
-            animate={{ opacity: staged ? 0.3 : 1 }}
-            transition={{ duration: 0.6 }}
-            aria-hidden
-          />
+      <div
+        className="relative mx-auto w-full max-w-4xl overflow-hidden rounded-md shadow-2xl"
+        style={{ aspectRatio: `${library.shelfSize.w} / ${library.shelfSize.h}` }}
+      >
+        {/* Empty shelf scene */}
+        <Image
+          src={library.shelfEmpty}
+          alt="An ornate medieval bookshelf of dark carved wood, flanked by marble busts, ivy, a candle and an hourglass."
+          fill
+          priority
+          sizes="(max-width: 896px) 100vw, 896px"
+          className="object-cover"
+        />
 
-          {/* Books row, positioned over the shelf plank */}
-          <div
-            className="absolute left-[16%] right-[16%] flex items-end justify-center gap-[1.5%]"
-            style={{ top: "26%", bottom: "26%", transformStyle: "preserve-3d" }}
-          >
-            {projects.map((project, i) => (
-              <BookOnShelf
-                key={project.id}
-                project={project}
-                index={i}
-                onSelect={(rect) => select(project, rect)}
-                hidden={activeId === project.id}
-              />
-            ))}
-          </div>
-        </div>
+        {/* warm candle glow that dims while a book is staged */}
+        <motion.div
+          className="pointer-events-none absolute inset-0"
+          style={{ background: "radial-gradient(70% 60% at 50% 45%, rgba(255,210,140,0.10), transparent 72%)" }}
+          animate={{ opacity: staged ? 0.35 : 1 }}
+          transition={{ duration: 0.6 }}
+          aria-hidden
+        />
+
+        {/* The eight physical books */}
+        {shelf.map(({ project, asset }) => (
+          <BookOnShelf
+            key={project.id}
+            project={project}
+            asset={asset}
+            onSelect={(rect) => select(project, rect)}
+            hidden={activeId === project.id}
+          />
+        ))}
       </div>
 
-      {/* ---- Staged overlay ------------------------------------------- */}
+      {/* Staged overlay */}
       <AnimatePresence>
         {staged && active ? (
           <div className="fixed inset-0 z-[110]">
-            {/* darkened ambience — shelf stays faintly visible behind */}
             <motion.button
               type="button"
               aria-label="Close the book"
               onClick={close}
-              className="absolute inset-0 bg-[var(--color-soft-black)]/70 backdrop-blur-[2px]"
+              className="absolute inset-0 bg-[var(--color-soft-black)]/75 backdrop-blur-[2px]"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
             />
             <StagedBook
               project={active}
+              asset={bookAssets[active.bookIndex]}
               phase={phase}
               originRect={originRect}
               onClose={close}

@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Project } from "@/content/types";
-import { leatherOf } from "./bookArt";
-import { BookCover } from "./BookCover";
+import { type BookAsset, library, openBookLayout } from "@/content/assets";
 import { ManuscriptPages } from "./ManuscriptPages";
 import { buildPages } from "./pages";
 import type { BookPhase } from "./bookPhase";
@@ -14,30 +14,30 @@ import { useAudio } from "@/lib/audio/AudioProvider";
 import { usePrefersReducedMotion } from "@/lib/hooks/useReducedMotion";
 
 /**
- * The selected book on centre stage. The same element that left the shelf
- * (shared layoutId) travels here, rotates to show its cover, then the cover
- * swings open around the spine to reveal two manuscript pages. Page turns
- * rotate a leaf around the central binding. Closing reverses everything.
- *
- * The book is one continuous object across every phase — no element appears or
- * disappears to fake the motion.
+ * The selected book on centre stage, built from the real raster artwork — the
+ * book's own cut-out while closed, cross-dissolving into livro-aberto.png when
+ * it opens. Project text is laid over the open-book image's two page areas
+ * (geometry from assets.openBookLayout), so the paper, leather and binding are
+ * the photographed material, not CSS. Page turns animate a leaf; closing
+ * reverses the sequence. One continuous object from shelf to reading.
  */
 export function StagedBook({
   project,
+  asset,
   phase,
   originRect,
   onClose,
 }: {
   project: Project;
+  asset: BookAsset;
   phase: BookPhase;
   originRect: DOMRect | null;
   onClose: () => void;
 }) {
   const reduced = usePrefersReducedMotion();
   const { playSample } = useAudio();
-  const l = leatherOf(project);
   const pages = buildPages(project);
-  const [spread, setSpread] = useState(0); // index of the left page of the visible spread
+  const [spread, setSpread] = useState(0);
   const [turning, setTurning] = useState<null | "next" | "prev">(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -45,41 +45,17 @@ export function StagedBook({
   const reading = phase === "reading";
   const returning = phase === "returning";
 
-  // Book geometry (half = one page width).
-  const PAGE_W = 300;
-  const PAGE_H = 420;
+  // Open-book display size (keeps the art's aspect ratio).
+  const OPEN_W = 720;
+  const OPEN_H = Math.round((OPEN_W * library.openBookSize.h) / library.openBookSize.w);
+  const closedAspect = asset.size.w / asset.size.h;
+  const CLOSED_H = OPEN_H * 0.96;
+  const CLOSED_W = CLOSED_H * closedAspect;
 
-  // FLIP: compute the transform that places the closed book exactly over the
-  // shelf gap it came from, so "pulling"/"returning" start/end there and the
-  // book travels continuously to/from centre. Falls back to a gentle rise if
-  // the origin rect is unavailable.
-  const atOrigin = (() => {
-    if (typeof window === "undefined" || !originRect) {
-      return { x: 0, y: 40, scale: 0.4, rotateY: -25, opacity: 0 };
-    }
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const originCx = originRect.left + originRect.width / 2;
-    const originCy = originRect.top + originRect.height / 2;
-    return {
-      x: originCx - vw / 2,
-      y: originCy - vh / 2,
-      scale: originRect.width / PAGE_W, // shrink closed book to spine width
-      rotateY: -72, // seen nearly edge-on, like a spine
-      opacity: 1,
-    };
-  })();
-
-  const centered = { x: 0, y: 0, scale: 1, rotateY: open ? 0 : -18, opacity: 1 };
-  const wrapperAnim =
-    phase === "pulling" || returning ? atOrigin : centered;
-
-  // Focus the close button when reading begins.
   useEffect(() => {
     if (reading) closeRef.current?.focus();
   }, [reading]);
 
-  // Keyboard: arrows to turn, Escape to close.
   useEffect(() => {
     if (!reading) return;
     const onKey = (e: KeyboardEvent) => {
@@ -113,208 +89,172 @@ export function StagedBook({
     }, reduced ? 0 : 620);
   }
 
-  // Cover rotation by phase: closed (0deg) → open (-160deg around left edge).
-  const coverRotate = open ? -160 : 0;
+  // FLIP: start/end the closed book over the shelf gap it came from.
+  const atOrigin = (() => {
+    if (typeof window === "undefined" || !originRect) {
+      return { x: 0, y: 60, scale: 0.4, rotateY: -20, opacity: 0 };
+    }
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const cx = originRect.left + originRect.width / 2;
+    const cy = originRect.top + originRect.height / 2;
+    return {
+      x: cx - vw / 2,
+      y: cy - vh / 2,
+      scale: originRect.height / CLOSED_H,
+      rotateY: 0,
+      opacity: 1,
+    };
+  })();
+  const centered = { x: 0, y: 0, scale: 1, rotateY: 0, opacity: 1 };
+  const wrapperAnim = phase === "pulling" || returning ? atOrigin : centered;
 
   return (
     <motion.div
-      // Fixed, centred positioning container. The book's own width grows when
-      // it opens; the wrapper animates the FLIP from the shelf gap to centre.
       className="pointer-events-none fixed left-1/2 top-1/2 z-[1] flex items-center justify-center"
-      style={{ transformStyle: "preserve-3d", perspective: 1600 }}
+      style={{ transformStyle: "preserve-3d", perspective: 1800 }}
       initial={atOrigin}
-      animate={reduced ? { x: 0, y: 0, scale: 1, rotateY: 0, opacity: 1 } : wrapperAnim}
+      animate={reduced ? centered : wrapperAnim}
       transition={{ type: "spring", stiffness: 70, damping: 16, mass: 0.9 }}
     >
-    <motion.div
-      className="pointer-events-auto relative"
-      style={{
-        width: open ? PAGE_W * 2 : PAGE_W,
-        height: PAGE_H,
-        marginLeft: open ? -PAGE_W : -PAGE_W / 2,
-        marginTop: -PAGE_H / 2,
-        transformStyle: "preserve-3d",
-      }}
-      animate={{ width: open ? PAGE_W * 2 : PAGE_W }}
-      transition={{ duration: reduced ? 0 : 0.8, ease: [0.22, 1, 0.36, 1] }}
-    >
-      {/* Close control */}
-      {reading && (
-        <button
-          ref={closeRef}
-          type="button"
-          onClick={onClose}
-          aria-label="Close the book and return it to the shelf"
-          className="absolute -top-5 -right-5 z-30 flex h-10 w-10 items-center justify-center rounded-full border border-[var(--color-gold-aged)] bg-[var(--color-forest-deep)]/95 text-[var(--color-parchment)] shadow-lg transition-all hover:shadow-[0_0_16px_rgba(195,164,106,0.5)]"
-        >
-          <X className="h-4 w-4" aria-hidden />
-        </button>
-      )}
-
-      {/* Back cover / base slab of the open book (leather, behind the pages) */}
       <div
-        className="absolute inset-y-0 right-0 rounded-r-md"
-        style={{
-          width: PAGE_W,
-          background: `linear-gradient(135deg, ${l.light}, ${l.base} 60%, ${l.dark})`,
-          boxShadow: "0 34px 60px rgba(0,0,0,0.6)",
-        }}
-        aria-hidden
-      />
-      {/* back cover slab (left) so both halves rest on leather */}
-      <div
-        className="absolute inset-y-0 left-0 rounded-l-md"
-        style={{
-          width: PAGE_W,
-          background: `linear-gradient(225deg, ${l.light}, ${l.base} 60%, ${l.dark})`,
-        }}
-        aria-hidden
-      />
-
-      {open && (
-        <>
-          {/* visible page-stack thickness on the outer edges */}
-          <div
-            className="pointer-events-none absolute left-[2px] top-2 bottom-2 w-2 rounded-l-[2px]"
-            style={{ background: "repeating-linear-gradient(0deg,#efe3c4 0 1px,#d8c6a0 1px 2px)" }}
-            aria-hidden
-          />
-          <div
-            className="pointer-events-none absolute right-[2px] top-2 bottom-2 w-2 rounded-r-[2px]"
-            style={{ background: "repeating-linear-gradient(0deg,#efe3c4 0 1px,#d8c6a0 1px 2px)" }}
-            aria-hidden
-          />
-
-          {/* Right-hand page */}
-          <div
-            className="absolute inset-y-2 overflow-hidden rounded-r-[3px]"
-            style={{ right: 10, width: PAGE_W - 16 }}
+        className="pointer-events-auto relative"
+        style={{ width: OPEN_W, height: OPEN_H, marginLeft: -OPEN_W / 2, marginTop: -OPEN_H / 2 }}
+      >
+        {/* Close control */}
+        {reading && (
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={onClose}
+            aria-label="Close the book and return it to the shelf"
+            className="absolute -top-6 right-2 z-30 flex h-10 w-10 items-center justify-center rounded-full border border-[var(--color-gold-aged)] bg-[var(--color-forest-deep)]/95 text-[var(--color-parchment)] shadow-lg transition-all hover:shadow-[0_0_16px_rgba(195,164,106,0.5)]"
           >
+            <X className="h-4 w-4" aria-hidden />
+          </button>
+        )}
+
+        {/* CLOSED book (its own cut-out) — visible until it opens */}
+        <motion.div
+          className="absolute left-1/2 top-1/2"
+          style={{ width: CLOSED_W, height: CLOSED_H, x: "-50%", y: "-50%" }}
+          animate={{ opacity: open ? 0 : 1, rotateY: open ? -20 : 0 }}
+          transition={{ duration: reduced ? 0 : 0.5 }}
+          aria-hidden={open}
+        >
+          <Image
+            src={asset.art}
+            alt={open ? "" : `The cover of ${project.title}`}
+            fill
+            sizes="40vw"
+            className="object-contain drop-shadow-[0_24px_40px_rgba(0,0,0,0.6)]"
+            draggable={false}
+          />
+        </motion.div>
+
+        {/* OPEN book — the real open-book image + text overlay */}
+        <motion.div
+          className="absolute inset-0"
+          initial={false}
+          animate={{ opacity: open ? 1 : 0 }}
+          transition={{ duration: reduced ? 0 : 0.6, delay: open && !reduced ? 0.25 : 0 }}
+          style={{ pointerEvents: open ? "auto" : "none" }}
+        >
+          <Image
+            src={library.openBook}
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 768px) 100vw, 720px"
+            className="object-contain drop-shadow-[0_30px_50px_rgba(0,0,0,0.6)]"
+            draggable={false}
+          />
+
+          {/* LEFT page text */}
+          <PageArea layout={openBookLayout.leftPage}>
+            <ManuscriptPages page={pages[spread]} side="left" project={project} />
+          </PageArea>
+
+          {/* RIGHT page text */}
+          <PageArea layout={openBookLayout.rightPage}>
             <ManuscriptPages
               page={pages[Math.min(spread + 1, pages.length - 1)]}
               side="right"
               project={project}
             />
-          </div>
+          </PageArea>
 
-          {/* Left-hand page */}
-          <div
-            className="absolute inset-y-2 overflow-hidden rounded-l-[3px]"
-            style={{ left: 10, width: PAGE_W - 16 }}
-          >
-            <ManuscriptPages page={pages[spread]} side="left" project={project} />
-          </div>
-
-          {/* Central binding gutter — the natural crease/shadow at the spine */}
-          <div
-            className="pointer-events-none absolute inset-y-2 left-1/2 z-10 w-16 -translate-x-1/2"
-            style={{
-              background:
-                "linear-gradient(90deg, rgba(40,26,10,0) 0%, rgba(40,26,10,0.42) 44%, rgba(30,18,6,0.6) 50%, rgba(40,26,10,0.42) 56%, rgba(40,26,10,0) 100%)",
-            }}
-            aria-hidden
-          />
-          {/* thin highlight on the crease to suggest the fold */}
-          <div
-            className="pointer-events-none absolute inset-y-2 left-1/2 z-10 w-px -translate-x-1/2"
-            style={{ background: "rgba(255,248,225,0.25)" }}
-            aria-hidden
-          />
-        </>
-      )}
-
-      {/* Turning leaf — a real page rotating around the central binding */}
-      {open && turning && !reduced && (
-        <motion.div
-          className="absolute inset-y-2 z-20"
-          style={{
-            width: PAGE_W - 16,
-            left: turning === "next" ? "50%" : undefined,
-            right: turning === "prev" ? "50%" : undefined,
-            transformStyle: "preserve-3d",
-            transformOrigin: turning === "next" ? "left center" : "right center",
-            backfaceVisibility: "hidden",
-          }}
-          initial={{ rotateY: 0 }}
-          animate={{ rotateY: turning === "next" ? -172 : 172 }}
-          transition={{ duration: 0.62, ease: [0.3, 0, 0.3, 1] }}
-        >
-          <div className="h-full w-full overflow-hidden rounded-[3px]">
-            <ManuscriptPages
-              page={pages[turning === "next" ? spread + 1 : spread]}
-              side={turning === "next" ? "right" : "left"}
-              project={project}
-            />
-          </div>
-          {/* moving shadow that follows the curl */}
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                turning === "next"
-                  ? "linear-gradient(90deg, rgba(0,0,0,0.3), transparent 35%)"
-                  : "linear-gradient(270deg, rgba(0,0,0,0.3), transparent 35%)",
-            }}
-            aria-hidden
-          />
+          {/* Turning leaf */}
+          {open && turning && !reduced && (
+            <motion.div
+              className="absolute z-20"
+              style={{
+                top: `${openBookLayout.leftPage.top}%`,
+                height: `${openBookLayout.leftPage.height}%`,
+                width: `${openBookLayout.leftPage.width}%`,
+                left: turning === "next" ? "50%" : `${openBookLayout.leftPage.left}%`,
+                transformStyle: "preserve-3d",
+                transformOrigin: turning === "next" ? "left center" : "right center",
+                backfaceVisibility: "hidden",
+              }}
+              initial={{ rotateY: 0 }}
+              animate={{ rotateY: turning === "next" ? -168 : 168 }}
+              transition={{ duration: 0.62, ease: [0.3, 0, 0.3, 1] }}
+            >
+              <div
+                className="h-full w-full"
+                style={{
+                  backgroundImage: "url('/assets/textures/papel.png')",
+                  backgroundSize: "cover",
+                  boxShadow: "0 0 18px rgba(0,0,0,0.3)",
+                }}
+              />
+            </motion.div>
+          )}
         </motion.div>
-      )}
 
-      {/* FRONT COVER — swings open around the spine (left edge) */}
-      <motion.div
-        className="absolute inset-y-0 left-0 z-10 origin-left rounded-l-md"
-        style={{
-          width: PAGE_W,
-          transformStyle: "preserve-3d",
-          transformOrigin: "left center",
-          backfaceVisibility: "hidden",
-        }}
-        animate={reduced ? { rotateY: open ? -160 : 0 } : { rotateY: coverRotate }}
-        transition={{ duration: reduced ? 0 : 1.0, ease: [0.22, 1, 0.36, 1] }}
-      >
-        {/* outer leather face — SAME identity component as the shelf spine */}
-        <div
-          className="absolute inset-0 overflow-hidden rounded-l-md rounded-r-sm"
-          style={{
-            boxShadow: "0 20px 36px rgba(0,0,0,0.55)",
-            backfaceVisibility: "hidden",
-          }}
-        >
-          <BookCover project={project} face="cover" className="rounded-l-md rounded-r-sm" />
-        </div>
-        {/* inner cover (visible when open) — leather edge + marbled endpaper */}
-        <div
-          className="absolute inset-0 overflow-hidden rounded-l-md"
-          style={{
-            transform: "rotateY(180deg)",
-            backfaceVisibility: "hidden",
-            background:
-              "radial-gradient(120% 100% at 80% 20%, #efe3c6, #d8c49a 70%, #c3ad80)",
-            boxShadow: "inset 0 0 30px rgba(120,90,50,0.35)",
-          }}
-          aria-hidden
-        >
-          <div className="absolute inset-y-0 right-0 w-3" style={{ background: `linear-gradient(270deg, ${l.edge}, transparent)` }} />
-          <div className="grain absolute inset-0 opacity-[0.08]" />
-        </div>
-      </motion.div>
+        {/* Reading controls */}
+        {reading && (
+          <div className="absolute -bottom-16 left-1/2 flex -translate-x-1/2 items-center gap-4">
+            <PageBtn label="Previous page" disabled={spread <= 0} onClick={goPrev}>
+              <ChevronLeft className="h-5 w-5" aria-hidden />
+            </PageBtn>
+            <span
+              className="text-xs uppercase tracking-[0.2em] text-[var(--color-ivory)]/70"
+              style={{ fontFamily: "var(--font-cinzel), serif" }}
+            >
+              {Math.floor(spread / 2) + 1} / {Math.ceil(pages.length / 2)}
+            </span>
+            <PageBtn label="Next page" disabled={spread >= maxSpread} onClick={goNext}>
+              <ChevronRight className="h-5 w-5" aria-hidden />
+            </PageBtn>
+          </div>
+        )}
+      </div>
+    </motion.div>
+  );
+}
 
-      {/* Reading controls */}
-      {reading && (
-        <div className="absolute -bottom-14 left-1/2 flex -translate-x-1/2 items-center gap-4">
-          <PageBtn label="Previous page" disabled={spread <= 0} onClick={goPrev}>
-            <ChevronLeft className="h-5 w-5" aria-hidden />
-          </PageBtn>
-          <span className="font-[family-name:var(--font-display)] text-xs uppercase tracking-[0.2em] text-[var(--color-ivory)]/70">
-            {Math.floor(spread / 2) + 1} / {Math.ceil(pages.length / 2)}
-          </span>
-          <PageBtn label="Next page" disabled={spread >= maxSpread} onClick={goNext}>
-            <ChevronRight className="h-5 w-5" aria-hidden />
-          </PageBtn>
-        </div>
-      )}
-    </motion.div>
-    </motion.div>
+/** Positions a text block over one page of the open-book image. */
+function PageArea({
+  layout,
+  children,
+}: {
+  layout: { top: number; left: number; width: number; height: number };
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className="absolute overflow-hidden"
+      style={{
+        top: `${layout.top}%`,
+        left: `${layout.left}%`,
+        width: `${layout.width}%`,
+        height: `${layout.height}%`,
+      }}
+    >
+      {children}
+    </div>
   );
 }
 

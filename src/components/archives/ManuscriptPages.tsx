@@ -1,16 +1,22 @@
 "use client";
 
+import Image from "next/image";
 import { ExternalLink } from "lucide-react";
 import type { Project } from "@/content/types";
 import type { PageData } from "./pages";
+import { decorations } from "@/content/assets";
 import { GithubIcon } from "@/components/ui/BrandIcons";
 
 /**
- * Renders a single manuscript page on aged parchment: illuminated drop-caps,
- * ornamental dividers, legible body text and, on the final page, the project's
- * real links (or an honest note when none exist). Readability always wins over
- * ornament.
+ * Renders one page's text, laid transparently over the open-book image's paper
+ * (the photographed page provides the material; this adds only ink). Ink is
+ * dark brown for strong contrast on aged paper; gold is reserved for small
+ * ornaments that have enough contrast. Readability wins over decoration.
  */
+
+const INK = "#3a2a16";
+const INK_SOFT = "#5a4428";
+
 export function ManuscriptPages({
   page,
   side,
@@ -22,74 +28,90 @@ export function ManuscriptPages({
 }) {
   return (
     <div
-      className={`page-surface ${side === "left" ? "page-left" : "page-right"} relative h-full w-full overflow-hidden`}
+      className="relative flex h-full w-full flex-col px-[8%] py-[7%]"
+      style={{
+        color: INK,
+        fontFamily: "var(--font-eb-garamond), Georgia, serif",
+        // subtle curvature shading toward the central binding
+        maskImage:
+          side === "left"
+            ? "linear-gradient(90deg, #000 86%, rgba(0,0,0,0.82))"
+            : "linear-gradient(270deg, #000 86%, rgba(0,0,0,0.82))",
+      }}
     >
-      {/* paper fibre noise */}
-      <div className="grain pointer-events-none absolute inset-0 opacity-[0.07]" aria-hidden />
+      {page.kind === "blank" ? (
+        <div className="flex h-full items-center justify-center opacity-40">
+          <Divider />
+        </div>
+      ) : page.kind === "title" ? (
+        <TitlePage page={page} />
+      ) : page.kind === "links" ? (
+        <LinksPage project={project} page={page} />
+      ) : page.kind === "tech" ? (
+        <TechPage page={page} />
+      ) : page.kind === "list" ? (
+        <ListPage page={page} />
+      ) : (
+        <ProsePage page={page} />
+      )}
 
-      <div className="relative flex h-full flex-col px-7 py-8">
-        {page.kind === "blank" ? (
-          <div className="flex h-full items-center justify-center opacity-30">
-            <Ornament />
-          </div>
-        ) : (
-          <>
-            {page.kind === "title" ? (
-              <TitlePage page={page} />
-            ) : page.kind === "links" ? (
-              <LinksPage project={project} heading={page.heading} />
-            ) : page.kind === "tech" ? (
-              <TechPage page={page} />
-            ) : page.kind === "list" ? (
-              <ListPage page={page} />
-            ) : (
-              <ProsePage page={page} />
-            )}
-
-            {page.folio ? (
-              <p className="mt-auto pt-4 text-center font-[family-name:var(--font-display)] text-[10px] uppercase tracking-[0.3em] text-[var(--color-wood)]/55">
-                {page.folio}
-              </p>
-            ) : null}
-          </>
-        )}
-      </div>
+      {page.folio && page.kind !== "blank" ? (
+        <p
+          className="mt-auto pt-2 text-center text-[clamp(7px,1.1vw,11px)] uppercase tracking-[0.3em]"
+          style={{ color: INK_SOFT, fontFamily: "var(--font-cinzel), serif" }}
+        >
+          {page.folio}
+        </p>
+      ) : null}
     </div>
   );
 }
 
-function Ornament() {
+function Chapter({ label }: { label?: string }) {
+  if (!label) return null;
   return (
-    <svg viewBox="0 0 60 24" width="80" aria-hidden className="text-[var(--color-wood)]">
-      <path d="M30 2 C36 10 50 10 58 12 C50 14 36 14 30 22 C24 14 10 14 2 12 C10 10 24 10 30 2 Z"
-        fill="currentColor" opacity="0.7" />
-    </svg>
+    <p
+      className="text-[clamp(7px,1vw,10px)] uppercase tracking-[0.35em]"
+      style={{ color: "#8a6a2e", fontFamily: "var(--font-cinzel), serif" }}
+    >
+      {label}
+    </p>
+  );
+}
+
+function Heading({ children }: { children: React.ReactNode }) {
+  return (
+    <h3
+      className="mb-1 text-[clamp(13px,2.1vw,22px)] leading-tight"
+      style={{ color: INK, fontFamily: "var(--font-cinzel), serif", fontWeight: 600 }}
+    >
+      {children}
+    </h3>
   );
 }
 
 function Divider() {
   return (
-    <div className="my-3 flex items-center justify-center gap-2 text-[var(--color-gold-aged)]">
-      <span className="h-px w-10 bg-current opacity-50" />
-      <Ornament />
-      <span className="h-px w-10 bg-current opacity-50" />
-    </div>
+    <span className="relative my-2 block h-[14px] w-full opacity-80">
+      <Image src={decorations.divider1} alt="" fill className="object-contain" />
+    </span>
   );
 }
 
 function TitlePage({ page }: { page: PageData }) {
   return (
     <div className="flex h-full flex-col items-center justify-center text-center">
-      <p className="font-[family-name:var(--font-display)] text-[10px] uppercase tracking-[0.35em] text-[var(--color-gold-aged)]">
-        {page.folio}
-      </p>
+      <Chapter label={page.folio} />
       <Divider />
-      <h3 className="px-2 text-2xl leading-tight text-[var(--color-wood)]">
+      <h3
+        className="px-1 text-[clamp(15px,2.6vw,26px)] leading-tight"
+        style={{ color: INK, fontFamily: "var(--font-cinzel-decorative), var(--font-cinzel), serif", fontWeight: 700 }}
+      >
         {page.heading}
       </h3>
       <Divider />
       {page.body?.map((b, i) => (
-        <p key={i} className="px-2 text-sm italic text-[var(--color-wood)]/80">
+        <p key={i} className="px-1 text-[clamp(9px,1.5vw,15px)] italic leading-snug" style={{ color: INK_SOFT }}>
           {b}
         </p>
       ))}
@@ -99,17 +121,16 @@ function TitlePage({ page }: { page: PageData }) {
 
 function ProsePage({ page }: { page: PageData }) {
   return (
-    <div>
-      {page.heading ? (
-        <h3 className="mb-2 text-lg text-[var(--color-wood)]">{page.heading}</h3>
-      ) : null}
-      <div className="space-y-3 text-sm leading-relaxed text-[var(--color-wood)]">
+    <div className="overflow-hidden">
+      <Chapter label={page.chapter} />
+      <Heading>{page.heading}</Heading>
+      <div className="space-y-2 text-[clamp(9px,1.5vw,15px)] leading-snug">
         {page.body?.map((b, i) => (
           <p
             key={i}
             className={
               page.dropCap && i === 0
-                ? "first-letter:float-left first-letter:mr-2 first-letter:font-[family-name:var(--font-display)] first-letter:text-5xl first-letter:leading-[0.8] first-letter:text-[var(--color-gold-aged)]"
+                ? "first-letter:float-left first-letter:mr-1 first-letter:text-[clamp(26px,4.4vw,44px)] first-letter:leading-[0.8] first-letter:font-[family-name:var(--font-cinzel-decorative)]"
                 : ""
             }
           >
@@ -123,14 +144,13 @@ function ProsePage({ page }: { page: PageData }) {
 
 function ListPage({ page }: { page: PageData }) {
   return (
-    <div>
-      <h3 className="mb-3 text-lg text-[var(--color-wood)]">{page.heading}</h3>
-      <ul className="space-y-2.5 text-sm text-[var(--color-wood)]">
+    <div className="overflow-hidden">
+      <Chapter label={page.chapter} />
+      <Heading>{page.heading}</Heading>
+      <ul className="space-y-1.5 text-[clamp(9px,1.4vw,14px)] leading-snug">
         {page.items?.map((it, i) => (
-          <li key={i} className="flex gap-2">
-            <span className="mt-1 text-[var(--color-gold-aged)]" aria-hidden>
-              ❧
-            </span>
+          <li key={i} className="flex gap-1.5">
+            <span className="mt-[2px] text-[#8a6a2e]" aria-hidden>❧</span>
             <span>{it}</span>
           </li>
         ))}
@@ -141,40 +161,44 @@ function ListPage({ page }: { page: PageData }) {
 
 function TechPage({ page }: { page: PageData }) {
   return (
-    <div>
-      <h3 className="mb-3 text-lg text-[var(--color-wood)]">{page.heading}</h3>
-      <ul className="flex flex-wrap gap-2">
-        {page.items?.map((t) => (
-          <li
-            key={t}
-            className="rounded-sm border border-[var(--color-wood)]/40 bg-[var(--color-wood)]/5 px-3 py-1 text-xs text-[var(--color-wood)]"
-          >
-            {t}
-          </li>
-        ))}
-      </ul>
+    <div className="overflow-hidden">
+      <Chapter label={page.chapter} />
+      <Heading>{page.heading}</Heading>
+      {page.items && page.items.length > 0 ? (
+        <ul className="flex flex-wrap gap-1.5 text-[clamp(8px,1.3vw,13px)]">
+          {page.items.map((t) => (
+            <li
+              key={t}
+              className="rounded-sm border px-2 py-0.5"
+              style={{ borderColor: "rgba(90,68,40,0.5)", color: INK }}
+            >
+              {t}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-[clamp(9px,1.4vw,14px)] italic" style={{ color: INK_SOFT }}>
+          To be recorded.
+        </p>
+      )}
     </div>
   );
 }
 
-function LinksPage({
-  project,
-  heading,
-}: {
-  project: Project;
-  heading?: string;
-}) {
+function LinksPage({ project, page }: { project: Project; page: PageData }) {
   const hasLinks = project.repoUrl || project.demoUrl;
   return (
-    <div className="flex h-full flex-col">
-      <h3 className="mb-3 text-lg text-[var(--color-wood)]">{heading}</h3>
-      <div className="flex flex-col gap-3">
+    <div className="flex h-full flex-col overflow-hidden">
+      <Chapter label={page.chapter} />
+      <Heading>{page.heading}</Heading>
+      <div className="flex flex-col gap-2 text-[clamp(9px,1.4vw,14px)]">
         {project.repoUrl ? (
           <a
             href={project.repoUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-sm border border-[var(--color-wood)] px-4 py-2 text-sm text-[var(--color-wood)] transition-colors hover:bg-[var(--color-wood)] hover:text-[var(--color-parchment)]"
+            className="inline-flex items-center gap-2 underline-offset-2 hover:underline"
+            style={{ color: INK }}
           >
             <GithubIcon className="h-4 w-4" />
             Repository
@@ -185,21 +209,22 @@ function LinksPage({
             href={project.demoUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-sm border border-[var(--color-wood)] px-4 py-2 text-sm text-[var(--color-wood)] transition-colors hover:bg-[var(--color-wood)] hover:text-[var(--color-parchment)]"
+            className="inline-flex items-center gap-2 underline-offset-2 hover:underline"
+            style={{ color: INK }}
           >
             <ExternalLink className="h-4 w-4" aria-hidden />
             Live Demo
           </a>
         ) : null}
         {!hasLinks ? (
-          <p className="text-sm italic text-[var(--color-wood)]/70">
-            No public repository or demo link yet. These will be inscribed here
+          <p className="italic" style={{ color: INK_SOFT }}>
+            No public repository or demo link yet — it will be inscribed here
             once available.
           </p>
         ) : null}
       </div>
-      {project.placeholder ? (
-        <p className="mt-auto rounded border border-[var(--color-wood)]/40 bg-[var(--color-wood)]/5 px-3 py-2 text-[11px] text-[var(--color-wood)]/70">
+      {project.placeholder && !project.unwritten ? (
+        <p className="mt-auto text-[clamp(7px,1.1vw,11px)] italic" style={{ color: INK_SOFT }}>
           Draft entry — details are placeholders awaiting the real description.
         </p>
       ) : null}

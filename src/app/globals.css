@@ -25,9 +25,12 @@
   --color-accent-soft: #d8c088;
   --color-border: #3a5242;
 
-  /* Typography */
+  /* Typography — classic, serifed, ornamental hierarchy */
   --font-display: var(--font-cinzel), "Trajan Pro", "Times New Roman", serif;
-  --font-serif: var(--font-eb-garamond), Georgia, "Times New Roman", serif;
+  --font-decorative: var(--font-cinzel-decorative), var(--font-cinzel), serif;
+  --font-serif: var(--font-cormorant), "EB Garamond", Georgia, serif;
+  --font-book: var(--font-eb-garamond), Georgia, "Times New Roman", serif;
+  --font-inscription: var(--font-imfell), "IM Fell English", Georgia, serif;
   --font-rune: var(--font-uncial), "Papyrus", fantasy;
 
   /* Motion */
@@ -51,9 +54,10 @@ body {
   background-color: var(--color-soft-black);
   color: var(--color-ivory);
   font-family: var(--font-serif);
-  font-size: 17px;
-  line-height: 1.7;
-  letter-spacing: 0.01em;
+  /* Cormorant Garamond runs small; size up a touch for readability. */
+  font-size: 19px;
+  line-height: 1.65;
+  letter-spacing: 0.005em;
   overflow-x: hidden;
   min-height: 100dvh;
 }

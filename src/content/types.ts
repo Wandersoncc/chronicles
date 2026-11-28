@@ -77,16 +77,18 @@ export interface Project {
   /** null when there is no public link yet — never fabricate URLs. */
   repoUrl: string | null;
   demoUrl: string | null;
-  /** Spine colour for the bookshelf. */
+  /** Spine colour for the bookshelf (legacy; kept for compatibility). */
   spine: string;
-  /** Optional cover art path (in /public). Falls back to a painted scene. */
-  cover?: string;
-  /** Leather tone of the binding, for visual variety. */
-  leather?: "oxblood" | "forest" | "midnight" | "tan" | "umber";
-  /** Scene painted on the cover when no image is supplied. */
-  coverScene?: "ruins" | "oak" | "ship" | "mountain" | "castle" | "bridge" | "moon" | "windmill";
+  /** Index (0–7) of the shelf book asset this project is bound to. */
+  bookIndex: number;
   /** true when details are placeholders awaiting real data. */
   placeholder?: boolean;
+  /**
+   * true for a volume whose story isn't written yet. It still uses a real book
+   * asset on the shelf, but opening it shows an honest "chapter to come" page
+   * rather than invented content.
+   */
+  unwritten?: boolean;
 }
 
 export interface TimelineEntry {
