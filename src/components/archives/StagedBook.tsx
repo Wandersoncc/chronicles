@@ -5,8 +5,8 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Project } from "@/content/types";
-import { type BookAsset, library, openBookLayout } from "@/content/assets";
-import { ManuscriptPages } from "./ManuscriptPages";
+import { type BookAsset, library } from "@/content/assets";
+import { OpenBook } from "./OpenBook";
 import { buildPages } from "./pages";
 import type { BookPhase } from "./bookPhase";
 import { isOpen } from "./bookPhase";
@@ -14,12 +14,11 @@ import { useAudio } from "@/lib/audio/AudioProvider";
 import { usePrefersReducedMotion } from "@/lib/hooks/useReducedMotion";
 
 /**
- * The selected book on centre stage, built from the real raster artwork — the
- * book's own cut-out while closed, cross-dissolving into livro-aberto.png when
- * it opens. Project text is laid over the open-book image's two page areas
- * (geometry from assets.openBookLayout), so the paper, leather and binding are
- * the photographed material, not CSS. Page turns animate a leaf; closing
- * reverses the sequence. One continuous object from shelf to reading.
+ * The selected book on centre stage. While closed it is the book's own cut-out
+ * image; opening cross-dissolves into OpenBook, which reconstructs the open
+ * book from sharp tiled textures (crisp at any size — no upscaled PNG). Page
+ * turns animate a leaf; closing reverses the sequence. One continuous object
+ * from shelf to reading.
  */
 export function StagedBook({
   project,
@@ -152,65 +151,23 @@ export function StagedBook({
           />
         </motion.div>
 
-        {/* OPEN book — the real open-book image + text overlay */}
+        {/* OPEN book — reconstructed in sharp texture layers (not a blurry PNG) */}
         <motion.div
-          className="absolute inset-0"
+          className="absolute inset-0 flex items-center justify-center"
           initial={false}
           animate={{ opacity: open ? 1 : 0 }}
           transition={{ duration: reduced ? 0 : 0.6, delay: open && !reduced ? 0.25 : 0 }}
           style={{ pointerEvents: open ? "auto" : "none" }}
         >
-          <Image
-            src={library.openBook}
-            alt=""
-            fill
-            priority
-            sizes="(max-width: 768px) 100vw, 720px"
-            className="object-contain drop-shadow-[0_30px_50px_rgba(0,0,0,0.6)]"
-            draggable={false}
+          <OpenBook
+            width={OPEN_W}
+            height={OPEN_H}
+            pages={pages}
+            spread={spread}
+            turning={turning}
+            project={project}
+            reduced={reduced}
           />
-
-          {/* LEFT page text */}
-          <PageArea layout={openBookLayout.leftPage}>
-            <ManuscriptPages page={pages[spread]} side="left" project={project} />
-          </PageArea>
-
-          {/* RIGHT page text */}
-          <PageArea layout={openBookLayout.rightPage}>
-            <ManuscriptPages
-              page={pages[Math.min(spread + 1, pages.length - 1)]}
-              side="right"
-              project={project}
-            />
-          </PageArea>
-
-          {/* Turning leaf */}
-          {open && turning && !reduced && (
-            <motion.div
-              className="absolute z-20"
-              style={{
-                top: `${openBookLayout.leftPage.top}%`,
-                height: `${openBookLayout.leftPage.height}%`,
-                width: `${openBookLayout.leftPage.width}%`,
-                left: turning === "next" ? "50%" : `${openBookLayout.leftPage.left}%`,
-                transformStyle: "preserve-3d",
-                transformOrigin: turning === "next" ? "left center" : "right center",
-                backfaceVisibility: "hidden",
-              }}
-              initial={{ rotateY: 0 }}
-              animate={{ rotateY: turning === "next" ? -168 : 168 }}
-              transition={{ duration: 0.62, ease: [0.3, 0, 0.3, 1] }}
-            >
-              <div
-                className="h-full w-full"
-                style={{
-                  backgroundImage: "url('/assets/textures/papel.png')",
-                  backgroundSize: "cover",
-                  boxShadow: "0 0 18px rgba(0,0,0,0.3)",
-                }}
-              />
-            </motion.div>
-          )}
         </motion.div>
 
         {/* Reading controls */}
@@ -232,29 +189,6 @@ export function StagedBook({
         )}
       </div>
     </motion.div>
-  );
-}
-
-/** Positions a text block over one page of the open-book image. */
-function PageArea({
-  layout,
-  children,
-}: {
-  layout: { top: number; left: number; width: number; height: number };
-  children: React.ReactNode;
-}) {
-  return (
-    <div
-      className="absolute overflow-hidden"
-      style={{
-        top: `${layout.top}%`,
-        left: `${layout.left}%`,
-        width: `${layout.width}%`,
-        height: `${layout.height}%`,
-      }}
-    >
-      {children}
-    </div>
   );
 }
 

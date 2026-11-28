@@ -19,24 +19,19 @@ const INK_SOFT = "#5a4428";
 
 export function ManuscriptPages({
   page,
-  side,
   project,
 }: {
   page: PageData;
-  side: "left" | "right";
+  /** Which half of the spread (accepted for API symmetry; layout handled by OpenBook). */
+  side?: "left" | "right";
   project: Project;
 }) {
   return (
     <div
-      className="relative flex h-full w-full flex-col px-[8%] py-[7%]"
+      className="relative flex h-full w-full flex-col px-[12%] py-[9%]"
       style={{
         color: INK,
         fontFamily: "var(--font-eb-garamond), Georgia, serif",
-        // subtle curvature shading toward the central binding
-        maskImage:
-          side === "left"
-            ? "linear-gradient(90deg, #000 86%, rgba(0,0,0,0.82))"
-            : "linear-gradient(270deg, #000 86%, rgba(0,0,0,0.82))",
       }}
     >
       {page.kind === "blank" ? (

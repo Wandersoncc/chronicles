@@ -181,53 +181,50 @@ export function RealmMap({
                   onMouseLeave={() => setHovered((h) => (h?.id === r.id ? null : h))}
                   onFocus={() => setHovered(r)}
                   onBlur={() => setHovered((h) => (h?.id === r.id ? null : h))}
-                  className="group absolute z-10 -translate-x-1/2 -translate-y-1/2"
-                  style={{ left: `${r.marker.x}%`, top: `${r.marker.y}%` }}
+                  className="group absolute z-10 flex flex-col items-center"
+                  style={{
+                    left: `${r.marker.x}%`,
+                    top: `${r.marker.y}%`,
+                    // anchor so the pin's TIP sits exactly on the coordinate
+                    transform: "translate(-50%, -100%)",
+                  }}
                   aria-label={`${r.title} — ${r.plainName}. ${r.tagline}`}
                 >
-                  {/* region highlight halo — brightens the landmark on hover/focus */}
+                  {/* Integrated banner label (region name) — one visual language */}
                   <span
-                    className="pointer-events-none absolute left-1/2 top-1/2 h-28 w-28 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+                    className={`mb-1 whitespace-nowrap rounded-[2px] border px-2 py-0.5 text-[10px] uppercase tracking-[0.15em] shadow transition-all ${
+                      isActive ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
+                    }`}
                     style={{
-                      background: `radial-gradient(circle, ${r.mood}55 0%, ${r.mood}22 40%, transparent 70%)`,
-                      opacity: isActive ? 1 : undefined,
+                      fontFamily: "var(--font-cinzel), serif",
+                      color: "#1a120a",
+                      backgroundColor: r.mood,
+                      borderColor: "rgba(0,0,0,0.35)",
                     }}
-                    aria-hidden
-                  />
-                  {/* soft contact ring */}
+                  >
+                    {r.title}
+                  </span>
+
+                  {/* Single marker: a heraldic flag pennant on a staff, tip at base */}
                   <span
-                    className="absolute left-1/2 top-1/2 h-9 w-9 -translate-x-1/2 -translate-y-1/2 rounded-full transition-all"
-                    style={{
-                      boxShadow: isActive
-                        ? `0 0 0 2px ${r.mood}, 0 0 22px ${r.mood}`
-                        : `0 0 0 1px ${r.mood}99`,
-                    }}
-                    aria-hidden
-                  />
-                  {!reduced ? (
-                    <span
-                      className="absolute left-1/2 top-1/2 h-9 w-9 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full opacity-25"
-                      style={{ backgroundColor: r.mood }}
-                      aria-hidden
-                    />
-                  ) : null}
-                  {/* heraldic map pin (flag + staff) */}
-                  <span
-                    className="relative block transition-transform group-hover:-translate-y-1 group-hover:scale-110 group-focus-visible:-translate-y-1 group-focus-visible:scale-110"
+                    className="relative block transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-110 group-focus-visible:-translate-y-0.5 group-focus-visible:scale-110"
                     aria-hidden
                   >
-                    <svg width="22" height="30" viewBox="0 0 22 30" className="drop-shadow-[0_2px_3px_rgba(0,0,0,0.5)]">
-                      <line x1="4" y1="2" x2="4" y2="30" stroke="#2c1d10" strokeWidth="2" strokeLinecap="round" />
-                      <path d="M4 3 L19 7 L4 12 Z" fill={r.mood} stroke="#2c1d10" strokeWidth="1" strokeLinejoin="round" />
-                      <circle cx="4" cy="2" r="2.4" fill={r.mood} stroke="#2c1d10" strokeWidth="1" />
+                    <svg width="26" height="40" viewBox="0 0 26 40" className="drop-shadow-[0_3px_4px_rgba(0,0,0,0.55)]">
+                      {/* glow when active */}
+                      {isActive ? (
+                        <circle cx="6" cy="8" r="9" fill={r.mood} opacity="0.35" />
+                      ) : null}
+                      {/* staff, tip ends at y=40 (the exact coordinate) */}
+                      <line x1="6" y1="6" x2="6" y2="40" stroke="#2c1d10" strokeWidth="2.4" strokeLinecap="round" />
+                      {/* pennant */}
+                      <path d="M6 4 L24 9 L6 15 Z" fill={r.mood} stroke="#2c1d10" strokeWidth="1.2" strokeLinejoin="round" />
+                      {/* finial */}
+                      <circle cx="6" cy="4" r="3" fill={r.mood} stroke="#2c1d10" strokeWidth="1.2" />
+                      {/* base ring sitting on the land */}
+                      <ellipse cx="6" cy="39" rx="4" ry="1.6" fill="rgba(0,0,0,0.5)" />
                     </svg>
                   </span>
-                  {/* "You are here" pin */}
-                  {isActive ? (
-                    <span className="absolute left-1/2 top-8 -translate-x-1/2 whitespace-nowrap rounded bg-[var(--color-soft-black)]/90 px-2 py-0.5 text-[10px] uppercase tracking-widest text-[var(--color-gold-aged)]">
-                      You are here
-                    </span>
-                  ) : null}
                 </button>
               );
             })}

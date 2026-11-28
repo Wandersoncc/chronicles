@@ -15,6 +15,8 @@ const DECOR = "/assets/decorations";
 /** Textures (tileable raster) used to give surfaces real materiality. */
 export const textures = {
   paper: `${TEXTURES}/papel.png`,
+  /** Higher-resolution aged paper (seamless, sharpened) for large page fills. */
+  paperLarge: `${TEXTURES}/papel-grande.webp`,
   leather: `${TEXTURES}/couro.png`,
   wood: `${TEXTURES}/madeira.png`,
   gold: `${TEXTURES}/ouro.png`,

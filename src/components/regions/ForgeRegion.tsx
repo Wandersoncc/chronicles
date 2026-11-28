@@ -110,28 +110,52 @@ export function ForgeRegion({ region }: { region: Region }) {
     </RegionChrome>
   );
 
+  /**
+   * Each tech is an engraved sigil-plate: the brand glyph tooled in aged gold
+   * on a small worn-metal/stone tablet with an ornamental border — an artefact
+   * of the guild, not a uniform gold coin.
+   */
   function Medallion({ slug }: { slug: string }) {
     return (
       <span
-        className="relative flex h-20 w-20 items-center justify-center rounded-full transition-transform duration-300 group-hover:scale-105"
+        className="relative flex h-[4.6rem] w-[4rem] items-center justify-center transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-[1.04]"
         style={{
-          backgroundImage: `url('${textures.gold}')`,
-          backgroundSize: "cover",
+          backgroundImage: `url('${textures.wood}')`,
+          backgroundSize: "120px 80px",
+          clipPath:
+            "polygon(14% 0, 86% 0, 100% 12%, 100% 88%, 86% 100%, 14% 100%, 0 88%, 0 12%)",
           boxShadow:
-            "inset 0 2px 6px rgba(255,240,200,0.5), inset 0 -4px 10px rgba(60,40,12,0.6), 0 6px 14px rgba(0,0,0,0.5)",
+            "inset 0 1px 1px rgba(255,220,170,0.25), inset 0 -3px 8px rgba(0,0,0,0.6), 0 5px 12px rgba(0,0,0,0.55)",
         }}
       >
-        {/* rim */}
-        <span className="absolute inset-0 rounded-full ring-2 ring-[rgba(90,60,20,0.55)]" aria-hidden />
-        <span className="absolute inset-[6px] rounded-full ring-1 ring-[rgba(255,240,200,0.3)]" aria-hidden />
-        {/* ember glow on hover */}
+        {/* engraved inner bevel */}
         <span
-          className="pointer-events-none absolute inset-0 rounded-full opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
-          style={{ boxShadow: "0 0 20px 3px rgba(217,138,74,0.55)" }}
+          className="absolute inset-[5px]"
+          style={{
+            clipPath:
+              "polygon(14% 0, 86% 0, 100% 12%, 100% 88%, 86% 100%, 14% 100%, 0 88%, 0 12%)",
+            boxShadow: "inset 0 0 0 1px rgba(195,164,106,0.45)",
+          }}
           aria-hidden
         />
-        <span className="relative drop-shadow-[0_1px_1px_rgba(0,0,0,0.5)]">
-          <TechGlyph slug={slug} className="h-9 w-9" />
+        {/* gilt corner studs */}
+        {["top-1 left-1", "top-1 right-1", "bottom-1 left-1", "bottom-1 right-1"].map((p) => (
+          <span
+            key={p}
+            className={`absolute ${p} h-1.5 w-1.5 rounded-full`}
+            style={{ background: "radial-gradient(circle,#e7cf8c,#7a5f2e)" }}
+            aria-hidden
+          />
+        ))}
+        {/* ember glow on hover (detail only, not a filled disc) */}
+        <span
+          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+          style={{ boxShadow: "0 0 18px 2px rgba(217,138,74,0.5)" }}
+          aria-hidden
+        />
+        {/* the glyph, tooled in aged gold (engraving look) */}
+        <span className="relative drop-shadow-[0_1px_1px_rgba(0,0,0,0.6)]">
+          <TechGlyph slug={slug} tone="gold" className="h-8 w-8" />
         </span>
       </span>
     );
@@ -180,10 +204,16 @@ function SkillPanel({ skill, onClose }: { skill: Skill; onClose: () => void }) {
 
           <div className="flex items-center gap-4">
             <span
-              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full"
-              style={{ backgroundImage: `url('${textures.gold}')`, backgroundSize: "cover", boxShadow: "inset 0 -3px 8px rgba(60,40,12,0.6)" }}
+              className="flex h-16 w-14 shrink-0 items-center justify-center"
+              style={{
+                backgroundImage: `url('${textures.wood}')`,
+                backgroundSize: "120px 80px",
+                clipPath:
+                  "polygon(14% 0, 86% 0, 100% 12%, 100% 88%, 86% 100%, 14% 100%, 0 88%, 0 12%)",
+                boxShadow: "inset 0 0 0 1px rgba(195,164,106,0.45), inset 0 -3px 8px rgba(0,0,0,0.6)",
+              }}
             >
-              <TechGlyph slug={skill.slug} className="h-8 w-8" />
+              <TechGlyph slug={skill.slug} tone="gold" className="h-8 w-8" />
             </span>
             <div>
               <h3 className="text-2xl text-[var(--color-parchment)]" style={{ fontFamily: "var(--font-display)" }}>
