@@ -147,10 +147,33 @@ export function ForgeRegion({ region }: { region: Region }) {
               transition={{ duration: reduced ? 0 : 0.25 }}
               aria-label={`${skill.name} — details`}
             >
+              {/* the bare brand symbol — no box/plaque/coin behind it */}
               <TechGlyph slug={skill.slug} lit={!!linked} className="h-[clamp(34px,4.6vw,52px)] w-[clamp(34px,4.6vw,52px)]" />
+
+              {/* marginalia flourish — an illuminated vine that unfurls on hover */}
               <span
-                className="text-[clamp(9px,1.2vw,13px)] text-[var(--color-ivory)]/85 transition-opacity"
-                style={{ fontFamily: "var(--font-serif)", textShadow: "0 1px 4px rgba(0,0,0,0.8)" }}
+                className="transition-opacity duration-300"
+                style={{ opacity: linked ? 1 : 0.0, color: "var(--color-gold-aged)" }}
+                aria-hidden
+              >
+                <svg width="46" height="8" viewBox="0 0 46 8" fill="none">
+                  <path
+                    d="M1 4 H16 M30 4 H45 M16 4 C18 1 20 1 23 4 C26 7 28 7 30 4"
+                    stroke="currentColor"
+                    strokeWidth="0.9"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="23" cy="4" r="1" fill="currentColor" />
+                </svg>
+              </span>
+
+              <span
+                className="text-[clamp(9px,1.2vw,13px)] transition-colors"
+                style={{
+                  fontFamily: "var(--font-inscription)",
+                  color: linked ? "var(--color-parchment)" : "rgba(244,235,215,0.8)",
+                  textShadow: "0 1px 4px rgba(0,0,0,0.85)",
+                }}
               >
                 {skill.name}
               </span>

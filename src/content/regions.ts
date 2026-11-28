@@ -15,7 +15,7 @@ export const regions: Region[] = [
     title: "The Origins",
     plainName: "About me",
     tagline: "A quiet village where the journey first began.",
-    marker: { x: 22.9, y: 54.9 },
+    marker: { x: 23.5, y: 55.8 },
     mood: "#e3cd78",
   },
   {
@@ -24,7 +24,7 @@ export const regions: Region[] = [
     title: "The Forge",
     plainName: "Skills",
     tagline: "Where tools and craft are tempered in fire.",
-    marker: { x: 49.0, y: 50.2 },
+    marker: { x: 49.5, y: 49.7 },
     mood: "#e18c28",
   },
   {
@@ -33,7 +33,7 @@ export const regions: Region[] = [
     title: "The Academy",
     plainName: "Education",
     tagline: "An observatory of study among the high peaks.",
-    marker: { x: 58.5, y: 18.8 },
+    marker: { x: 58.5, y: 18.7 },
     mood: "#3c96be",
   },
   {
@@ -51,7 +51,7 @@ export const regions: Region[] = [
     title: "The Messenger's Hall",
     plainName: "Contact",
     tagline: "A far tower from which words travel wide.",
-    marker: { x: 74.7, y: 32.2 },
+    marker: { x: 75.3, y: 31.4 },
     mood: "#c83737",
   },
 ];

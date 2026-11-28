@@ -80,6 +80,40 @@ h1, h2, h3, h4 {
   color: var(--color-wood);
 }
 
+/* ---- Illustrated page surface (storybook / fantasy UI) ----- */
+/* A clean, PAINTED-looking page: pale ivory, a soft warm wash toward the
+   edges, and only a whisper of grain. No photographic texture, no foxing
+   stains, no visible tiling. Reads like an illustrated manuscript page. */
+.page-illustrated {
+  position: relative;
+  background-color: #f6efdd;
+  background-image:
+    /* soft centre light */
+    radial-gradient(120% 100% at 50% 30%, #fbf6e8 0%, #f3ead3 48%, #ead9b6 100%);
+  color: #3a2c17;
+}
+/* gentle aged edge — subtle, not dirty */
+.page-illustrated::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 44px rgba(150, 110, 60, 0.18),
+    inset 0 0 14px rgba(120, 88, 46, 0.1);
+  background:
+    radial-gradient(140% 120% at 50% 50%, transparent 68%, rgba(150, 110, 60, 0.12) 100%);
+}
+/* faint paper grain via SVG fractal noise (very low opacity) */
+.page-illustrated::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+
 /* ---- Realistic parchment page surface ---------------------- */
 /* Layered to read as aged paper: warm base, mottled fibre, foxing
    speckle, edge darkening and a soft top-light. Used for open book pages. */
