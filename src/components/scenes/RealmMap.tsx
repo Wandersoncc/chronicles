@@ -181,18 +181,28 @@ export function RealmMap({
                   onMouseLeave={() => setHovered((h) => (h?.id === r.id ? null : h))}
                   onFocus={() => setHovered(r)}
                   onBlur={() => setHovered((h) => (h?.id === r.id ? null : h))}
-                  className="group absolute z-10 flex flex-col items-center"
+                  className="group absolute z-10"
                   style={{
                     left: `${r.marker.x}%`,
                     top: `${r.marker.y}%`,
-                    // anchor so the pin's TIP sits exactly on the coordinate
+                    // The marker's own bottom-centre is the staff tip; place that
+                    // exactly on the coordinate. Width is fixed so centring is exact.
+                    width: 44,
+                    height: 54,
                     transform: "translate(-50%, -100%)",
                   }}
                   aria-label={`${r.title} — ${r.plainName}. ${r.tagline}`}
                 >
-                  {/* Integrated banner label (region name) — one visual language */}
+                  {/* tiny dot marking the exact clickable point (debug-friendly, subtle) */}
                   <span
-                    className={`mb-1 whitespace-nowrap rounded-[2px] border px-2 py-0.5 text-[10px] uppercase tracking-[0.15em] shadow transition-all ${
+                    className="absolute left-1/2 bottom-0 h-1.5 w-1.5 -translate-x-1/2 translate-y-1/2 rounded-full"
+                    style={{ backgroundColor: r.mood, boxShadow: `0 0 6px ${r.mood}` }}
+                    aria-hidden
+                  />
+
+                  {/* Integrated banner label above the pennant */}
+                  <span
+                    className={`absolute bottom-[46px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-[2px] border px-2 py-0.5 text-[10px] uppercase tracking-[0.15em] shadow transition-opacity ${
                       isActive ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
                     }`}
                     style={{
@@ -205,26 +215,24 @@ export function RealmMap({
                     {r.title}
                   </span>
 
-                  {/* Single marker: a heraldic flag pennant on a staff, tip at base */}
-                  <span
-                    className="relative block transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-110 group-focus-visible:-translate-y-0.5 group-focus-visible:scale-110"
+                  {/* Pennant on a staff. The SVG's bottom-centre (x=22,y=54) is the
+                      staff tip and coincides with the button's bottom-centre, i.e.
+                      the exact coordinate. Pennant flies to the right of the staff. */}
+                  <svg
+                    width="44"
+                    height="54"
+                    viewBox="0 0 44 54"
+                    className="absolute inset-0 origin-bottom transition-transform duration-200 group-hover:scale-110 group-focus-visible:scale-110 drop-shadow-[0_3px_4px_rgba(0,0,0,0.55)]"
                     aria-hidden
                   >
-                    <svg width="26" height="40" viewBox="0 0 26 40" className="drop-shadow-[0_3px_4px_rgba(0,0,0,0.55)]">
-                      {/* glow when active */}
-                      {isActive ? (
-                        <circle cx="6" cy="8" r="9" fill={r.mood} opacity="0.35" />
-                      ) : null}
-                      {/* staff, tip ends at y=40 (the exact coordinate) */}
-                      <line x1="6" y1="6" x2="6" y2="40" stroke="#2c1d10" strokeWidth="2.4" strokeLinecap="round" />
-                      {/* pennant */}
-                      <path d="M6 4 L24 9 L6 15 Z" fill={r.mood} stroke="#2c1d10" strokeWidth="1.2" strokeLinejoin="round" />
-                      {/* finial */}
-                      <circle cx="6" cy="4" r="3" fill={r.mood} stroke="#2c1d10" strokeWidth="1.2" />
-                      {/* base ring sitting on the land */}
-                      <ellipse cx="6" cy="39" rx="4" ry="1.6" fill="rgba(0,0,0,0.5)" />
-                    </svg>
-                  </span>
+                    {isActive ? <circle cx="22" cy="12" r="11" fill={r.mood} opacity="0.35" /> : null}
+                    {/* staff centred at x=22, tip at y=54 */}
+                    <line x1="22" y1="8" x2="22" y2="54" stroke="#2c1d10" strokeWidth="2.6" strokeLinecap="round" />
+                    {/* pennant */}
+                    <path d="M22 5 L41 11 L22 18 Z" fill={r.mood} stroke="#2c1d10" strokeWidth="1.3" strokeLinejoin="round" />
+                    {/* finial */}
+                    <circle cx="22" cy="5" r="3.2" fill={r.mood} stroke="#2c1d10" strokeWidth="1.3" />
+                  </svg>
                 </button>
               );
             })}
