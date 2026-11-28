@@ -3,7 +3,7 @@
 import { GraduationCap, ScrollText, Telescope } from "lucide-react";
 import type { Region } from "@/content/types";
 import { timeline } from "@/content/education";
-import { RegionShell } from "@/components/scenes/RegionShell";
+import { RegionChrome } from "@/components/scenes/RegionChrome";
 import { Reveal } from "@/components/ui/Reveal";
 import { Particles } from "@/components/atmosphere/Particles";
 import { Constellation } from "@/components/academy/Constellation";
@@ -15,25 +15,28 @@ const KIND_ICON = {
 } as const;
 
 /**
- * The Academy — formation as an unfurled manuscript timeline, beneath an
- * observatory sky with a hidden constellation to trace.
+ * The Academy — formation charted like the heavens. An observatory night with a
+ * manuscript timeline and an interactive constellation.
  */
 export function AcademyRegion({ region }: { region: Region }) {
   return (
-    <RegionShell
+    <RegionChrome
       region={region}
-      intro="An observatory of old stone, where study is charted like the movement of the stars."
-      background={
+      eyebrow="Education · The Academy"
+      title="The Academy"
+      lede="An observatory of old stone, where study is charted like the movement of the stars."
+      ambient={
         <>
-          <div className="absolute inset-0 texture-stone" />
+          {/* deep celestial night — sky-blue to indigo with a star field */}
+          <div className="absolute inset-0 bg-[#0b1826]" />
           <div
             className="absolute inset-0"
             style={{
               background:
-                "radial-gradient(60% 60% at 70% 20%, rgba(111,176,195,0.22), transparent 70%)",
+                "radial-gradient(60% 55% at 75% 12%, rgba(90,160,200,0.3), transparent 70%), radial-gradient(50% 50% at 15% 85%, rgba(40,70,120,0.4), transparent 72%)",
             }}
           />
-          <Particles mode="motes" density="auto" color="111, 176, 195" />
+          <Particles mode="motes" density="auto" color="150, 195, 225" />
         </>
       }
     >
@@ -56,10 +59,10 @@ export function AcademyRegion({ region }: { region: Region }) {
                     >
                       <Icon className="h-4 w-4 text-[var(--color-gold-aged)]" />
                     </span>
-                    <p className="font-[family-name:var(--font-display)] text-xs uppercase tracking-[0.25em] text-[var(--color-gold-aged)]">
+                    <p className="text-xs uppercase tracking-[0.25em] text-[var(--color-gold-aged)]" style={{ fontFamily: "var(--font-cinzel), serif" }}>
                       {entry.period}
                     </p>
-                    <h2 className="mt-1 text-xl text-[var(--color-parchment)]">
+                    <h2 className="mt-1 text-xl text-[var(--color-parchment)]" style={{ fontFamily: "var(--font-cinzel), serif" }}>
                       {entry.title}
                     </h2>
                     {entry.institution ? (
@@ -86,6 +89,6 @@ export function AcademyRegion({ region }: { region: Region }) {
       <Reveal delay={0.1} className="mt-16">
         <Constellation />
       </Reveal>
-    </RegionShell>
+    </RegionChrome>
   );
 }

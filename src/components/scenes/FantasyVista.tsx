@@ -9,10 +9,10 @@ import { usePrefersReducedMotion } from "@/lib/hooks/useReducedMotion";
 /**
  * The opening vista: the owner's painted landscape (fantasia.png) with a gentle
  * pointer-driven parallax, drifting mist and floating motes layered over it,
- * plus a cinematic vignette and a dark gradient at the base so the title and
- * text stay legible. Falls back to a still image under reduced-motion.
+ * plus a gentle vignette. Overlays are deliberately light so the painting
+ * stays clearly visible. Still image under reduced-motion.
  */
-export function FantasyVista({ dim = true }: { dim?: boolean }) {
+export function FantasyVista() {
   const reduced = usePrefersReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const [off, setOff] = useState({ x: 0, y: 0 });
@@ -65,23 +65,31 @@ export function FantasyVista({ dim = true }: { dim?: boolean }) {
       <Mist className="opacity-70" />
       <Particles mode="motes" density="auto" color="244, 235, 215" />
 
-      {/* Cinematic depth + legibility */}
+      {/* Gentle cinematic vignette — keep the painting clearly visible. */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(120% 90% at 50% 25%, transparent 42%, rgba(16,21,18,0.5) 100%)",
+            "radial-gradient(130% 100% at 50% 22%, transparent 55%, rgba(16,21,18,0.34) 100%)",
         }}
       />
+      {/* Soft readability band only behind the title/CTA region. */}
       <div
-        className="absolute inset-x-0 bottom-0 h-1/2"
+        className="absolute inset-x-0 top-0 h-[62%]"
         style={{
           background:
-            "linear-gradient(180deg, transparent, rgba(16,21,18,0.65) 75%, rgba(16,21,18,0.85))",
+            "radial-gradient(80% 60% at 50% 42%, rgba(16,21,18,0.42), transparent 72%)",
         }}
       />
-      {dim ? <div className="absolute inset-0 bg-[var(--color-soft-black)]/25" /> : null}
-      <div className="grain absolute inset-0" />
+      {/* Base gradient so the content below the fold reads, without hiding the scene. */}
+      <div
+        className="absolute inset-x-0 bottom-0 h-1/3"
+        style={{
+          background:
+            "linear-gradient(180deg, transparent, rgba(16,21,18,0.55) 85%)",
+        }}
+      />
+      <div className="grain absolute inset-0 opacity-50" />
     </div>
   );
 }

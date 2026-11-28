@@ -45,7 +45,7 @@ export function Intro({
       initial={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: reduced ? 0 : 1 } }}
     >
-      <FantasyVista dim />
+      <FantasyVista />
 
       {/* Skip — always reachable, top of DOM order for keyboard users */}
       <button
@@ -69,18 +69,18 @@ export function Intro({
           The Chronicles of a Developer
         </motion.p>
 
-        <motion.div variants={item} className="mt-6">
+        <motion.div variants={item} className="mt-3">
           <GoldenTitle text={profile.name} />
         </motion.div>
 
         <motion.p
           variants={item}
-          className="mt-10 text-lg text-[var(--color-parchment)] sm:text-xl"
+          className="mt-4 font-[family-name:var(--font-serif)] text-lg tracking-wide text-[var(--color-parchment)] sm:text-xl"
         >
           {profile.role}
         </motion.p>
 
-        <motion.div variants={item} className="my-8 w-56">
+        <motion.div variants={item} className="my-4 w-48">
           <Divider />
         </motion.div>
 
@@ -91,7 +91,7 @@ export function Intro({
           &ldquo;{profile.tagline}&rdquo;
         </motion.p>
 
-        <motion.div variants={item} className="mt-12">
+        <motion.div variants={item} className="mt-7">
           <GlyphButton onClick={onBegin} variant="primary">
             Begin the Journey
           </GlyphButton>

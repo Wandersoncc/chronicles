@@ -4,7 +4,7 @@ import { Mail, FileText, ScrollText } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/BrandIcons";
 import type { Region, SocialLink } from "@/content/types";
 import { socialLinks } from "@/content/social";
-import { RegionShell } from "@/components/scenes/RegionShell";
+import { RegionChrome } from "@/components/scenes/RegionChrome";
 import { Reveal } from "@/components/ui/Reveal";
 import { Particles } from "@/components/atmosphere/Particles";
 import { ContactLetter } from "@/components/contact/ContactLetter";
@@ -24,41 +24,49 @@ const ICONS = {
  */
 export function MessengersHallRegion({ region }: { region: Region }) {
   return (
-    <RegionShell
+    <RegionChrome
       region={region}
-      intro="A high tower where messages are sealed and sent to distant lands."
-      background={
+      eyebrow="Contact · The Messenger's Hall"
+      title="The Messenger's Hall"
+      lede="A high tower of correspondence — where a letter is written on parchment, sealed with wax, and sent to distant lands."
+      ambient={
         <>
-          <div className="absolute inset-0 texture-stone" />
+          {/* dusk tower — terracotta/rose over deep stone */}
+          <div className="absolute inset-0 bg-[#1b1418]" />
           <div
             className="absolute inset-0"
             style={{
               background:
-                "radial-gradient(60% 60% at 50% 15%, rgba(195,106,127,0.2), transparent 70%)",
+                "radial-gradient(55% 55% at 78% 18%, rgba(205,120,90,0.3), transparent 70%), radial-gradient(55% 55% at 20% 90%, rgba(150,70,90,0.28), transparent 72%)",
             }}
           />
-          <Particles mode="motes" density="low" color="195, 106, 127" />
+          <Particles mode="motes" density="low" color="210, 150, 120" />
         </>
       }
     >
-      <Reveal>
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {socialLinks.map((link) => (
-            <li key={link.id}>
-              <SocialCard link={link} />
-            </li>
-          ))}
-        </ul>
-      </Reveal>
+      {/* Desk layout: letter on the left, dispatch routes on the right */}
+      <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+        <Reveal>
+          <ContactLetter />
+        </Reveal>
 
-      <Reveal delay={0.1} className="mt-14">
-        <h2 className="mb-2 text-center text-2xl">Send a Letter</h2>
-        <p className="mb-8 text-center text-sm text-[var(--color-ivory)]/70">
-          Write a message; it will be sealed and dispatched.
-        </p>
-        <ContactLetter />
-      </Reveal>
-    </RegionShell>
+        <Reveal delay={0.1}>
+          <p
+            className="mb-4 text-xs uppercase tracking-[0.3em] text-[var(--color-gold-aged)]"
+            style={{ fontFamily: "var(--font-cinzel), serif" }}
+          >
+            Dispatch Routes
+          </p>
+          <ul className="flex flex-col gap-3">
+            {socialLinks.map((link) => (
+              <li key={link.id}>
+                <SocialCard link={link} />
+              </li>
+            ))}
+          </ul>
+        </Reveal>
+      </div>
+    </RegionChrome>
   );
 }
 
@@ -72,7 +80,7 @@ function SocialCard({ link }: { link: SocialLink }) {
         <Icon className="h-5 w-5" aria-hidden />
       </span>
       <span className="flex flex-col">
-        <span className="font-[family-name:var(--font-display)] tracking-wide text-[var(--color-parchment)]">
+        <span className="tracking-wide text-[var(--color-parchment)]" style={{ fontFamily: "var(--font-cinzel), serif" }}>
           {link.label}
         </span>
         <span className="text-xs text-[var(--color-ivory)]/55">

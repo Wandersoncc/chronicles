@@ -2,44 +2,57 @@
 
 import type { Region } from "@/content/types";
 import { projects } from "@/content/projects";
-import { RegionShell } from "@/components/scenes/RegionShell";
-import { Reveal } from "@/components/ui/Reveal";
+import { RegionChrome } from "@/components/scenes/RegionChrome";
 import { Particles } from "@/components/atmosphere/Particles";
 import { MedievalBookshelf } from "@/components/archives/MedievalBookshelf";
 import { DiscoveryRune } from "@/components/ui/DiscoveryRune";
 
 /**
- * The Archives — a small interactive medieval library. Each project is a bound
- * volume standing on an ornate shelf; drawing one out opens it as an
- * illuminated manuscript revealing the real project details.
+ * The Archives — the interactive medieval library is the centrepiece. Each
+ * project is a real bound volume on the shelf; drawing one out opens the real
+ * open-book art with its pages. The library fills the main stage.
  */
 export function ArchivesRegion({ region }: { region: Region }) {
   return (
-    <RegionShell
+    <RegionChrome
       region={region}
-      intro="A vaulted hall of shelves, where each completed work rests as a bound volume waiting to be opened."
-      background={
+      eyebrow="Projects · The Archives"
+      title="The Archives"
+      lede="A hall of knowledge where each completed work rests as a bound volume. Hover to loosen a book, then take it down to read its tale."
+      ambient={
         <>
-          <div className="absolute inset-0 texture-wood opacity-60" />
-          <Particles mode="motes" density="low" color="138, 127, 176" />
+          {/* deep library — candlelit violet-amber hall with god-rays */}
+          <div className="absolute inset-0 bg-[#140f1c]" />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(60% 70% at 50% 0%, rgba(138,110,170,0.3), transparent 70%), radial-gradient(50% 60% at 50% 100%, rgba(217,160,90,0.22), transparent 72%)",
+            }}
+          />
+          {/* diagonal light shafts */}
+          <div
+            className="absolute inset-0 opacity-[0.12]"
+            style={{
+              background:
+                "repeating-linear-gradient(68deg, rgba(255,230,170,0.6) 0 2px, transparent 2px 60px)",
+              maskImage: "radial-gradient(70% 70% at 50% 0%, #000, transparent 75%)",
+            }}
+          />
+          <Particles mode="motes" density="auto" color="220, 200, 150" />
         </>
       }
     >
-      <Reveal>
-        <p className="mb-8 text-center text-[var(--color-ivory)]/75">
-          Draw a volume from the shelf to read its tale. Hover to loosen it,
-          click to open, then turn the pages.
-        </p>
-      </Reveal>
+      {/* The library, large and central */}
+      <MedievalBookshelf projects={projects} />
 
-      <Reveal delay={0.05}>
-        <MedievalBookshelf projects={projects} />
-      </Reveal>
-
-      <p className="mt-8 text-center text-sm text-[var(--color-ivory)]/55">
-        Project details and links are editable. Items without a public
-        repository or demo are marked accordingly — no placeholder links are
-        shown as real.
+      <p
+        className="mx-auto mt-8 max-w-2xl text-center text-sm text-[var(--color-ivory)]/60"
+        style={{ fontFamily: "var(--font-serif)" }}
+      >
+        Project details and links are editable. Volumes without a public
+        repository or demo say so honestly — and the unwritten volumes await
+        stories still to come.
       </p>
 
       <div className="mt-6 flex justify-center">
@@ -48,6 +61,6 @@ export function ArchivesRegion({ region }: { region: Region }) {
           label="One shelf sits slightly ajar. Look closer."
         />
       </div>
-    </RegionShell>
+    </RegionChrome>
   );
 }

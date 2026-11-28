@@ -57,8 +57,12 @@ export interface SkillGroup {
 
 export interface Skill {
   name: string;
+  /** simple-icons slug (e.g. "react", "nodedotjs") for the brand glyph. */
+  slug: string;
   /** Free-form note: how/where it's used. No invented proficiency levels. */
   note?: string;
+  /** ids of related projects (from projects.ts) to surface in the detail panel. */
+  related?: string[];
 }
 
 export interface Project {
